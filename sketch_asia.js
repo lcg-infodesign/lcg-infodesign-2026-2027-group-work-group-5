@@ -23,7 +23,7 @@ let hoveredCountry; //chiamo la variabile vuota del paese su cui va il mouse
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont('monospace');
+  textFont("Stack Sans Headline");
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
@@ -55,9 +55,9 @@ function verificaDisponibilitaDati() {
 
 
 function draw() {
-  background(255, 255, 255);
+  background("#461E4C");
 
-  fill(0);
+  fill("#FFFCF2");
   noStroke();
   textSize(42);
   text("ASIA", 140, 80);
@@ -88,22 +88,20 @@ function draw() {
 
 
     if (haDati) {
-      stroke(0, 0, 0);
+      stroke("#FFFCF2");
       strokeWeight(2);
-      fill(0); 
+      fill("#FFFCF2"); 
     } else {
-      stroke(200);
-      strokeWeight(1.5);
-      fill(210);
+      noStroke();
+      fill(120); // pallino grigio non cliccabile
     }
-    
     circle(x, y, diametro);
 
     noStroke();
     if (haDati) {
-      fill(0); 
+      fill("#FFFCF2"); 
     } else {
-      fill(160); 
+      fill("#8C7393"); 
     }
 
     textSize(12);

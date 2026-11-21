@@ -3,12 +3,12 @@ let selectedCountry = "";
 let valorePercentualeSotto18 = 0;
 let valorePercentualeSotto15 = 0;
 
-
+let vista = "sotto18"; //per modificare la vista della biglia ed i testi
 
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont('monospace');
+  textFont("Stack Sans Headline");
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
@@ -57,7 +57,16 @@ function percentualePaese() {
 
 
 function draw() {
-  background(65, 32, 74);
+  background("#461E4C");
+
+  let scala = min(width / 1920, height / 1080); //scalare gli elementi in base alla grandezza del monitor
+
+  noStroke();
+  fill("#7a4c20");
+  rect(0, height * 0.75, width, height * 0.15);
+  fill("#56310f");
+  rect(0, height * 0.90, width, height * 0.10);
+
 
   // titolo con il nome del paese 
   let nomePaese = "";
@@ -67,11 +76,17 @@ function draw() {
     } else {
     nomePaese = "PAESE NON SPECIFICATO"; // se non c'è scrive questo
   }
-  fill(248, 237, 255);
+
+
+  fill("#FFFCF2");
   noStroke();
-  textSize(36);
-  textAlign(LEFT, TOP);
-  text(nomePaese, 60, 60);
+  textFont("Poppins");
+  textStyle(BOLD);
+  textSize(88 * scala);
+  textAlign(LEFT, BASELINE);
+  text(nomePaese, 76 * scala, 239 * scala);
+  textFont("Stack Sans Headline");
+  textStyle(NORMAL);
 
   //testo femmine sotto i 18
   let testoValoreSotto18 = "";
@@ -82,9 +97,46 @@ function draw() {
     testoValoreSotto18 = "0%"; // altrimenti scrive che non ci sono dati
   }
 
-  textSize(14);
-  fill(248, 237, 255);
-  text("Matrimoni precoci che coinvolgono femmine sotto i 18 anni: " + testoValoreSotto18, 60, 110);
+
+  //sottotitolo che varia
+  let titoloGrassetto = "girls under 18";
+  let numeroGrande = testoValoreSotto18;
+  let coloreNumero = "#EF8D77";
+  let frase = "Every dot represents 1% of girls married under 18 in the country.";
+
+  if (vista === "sotto15") { //se si clicca sul minori di 15 cambia il testo e i colori
+    titoloGrassetto = "girls under 15";
+    numeroGrande = valorePercentualeSotto15 + "%";
+    coloreNumero = "#F3B89C"; // pesca
+    frase = "Within the " + valorePercentualeSotto18 + "% of girls married under 18,  " + valorePercentualeSotto15 + "% of them were under 15.";
+  }
+
+  textSize(22 * scala);
+  fill("#FFFCF2");
+  textStyle(NORMAL);
+  text("Child Marriage for ", 81 * scala, 284 * scala);
+
+  let larghezza = fontWidth("Child Marriage for "); //per personalizzare anche la dicitura del sottotitolo
+  textStyle(BOLD);
+  text(titoloGrassetto, 81 * scala + larghezza, 284 * scala);
+  textStyle(NORMAL);
+
+  textFont("Poppins");
+  textStyle(BOLD);
+  fill(coloreNumero);
+  textSize(175 * scala);
+  textAlign(CENTER, BASELINE);
+  text(numeroGrande, width * 0.85, height * 0.50);
+
+  textFont("Stack Sans Headline");
+  textStyle(NORMAL);
+  fill("#FFFCF2");
+  textSize(22 * scala);
+  textAlign(CENTER, TOP);
+  let larghezzaFrase = width * 0.22;
+  text(frase, width * 0.85 - larghezzaFrase / 2, height * 0.54, larghezzaFrase);
+
+  textAlign(LEFT, TOP);
 
   //testo femmine sotto i 15
   let testoValoreSotto15 = "";
@@ -95,18 +147,21 @@ function draw() {
     testoValoreSotto15 = "0%"; 
   }
 
-  textSize(14);
-  fill(248, 237, 255);
-  text("Matrimoni precoci che coinvolgono femmine sotto i 15 anni: " + testoValoreSotto15, 60, 135);
-
 
   //pallini
   let centerX = width / 2;
-  let centerY = height / 2 + 10; //centrato leggermente per fare spazio alla legenda in basso
-  let diametroPallino = 26;
-  let spacing = 32; //spazio tra le colonne di pallini
+  let centerY = height * 0.57;
 
-  let raggioCerchio = 170; //larghezza cerchio fatto dai pallini
+  stroke("#87D5F6");
+  strokeWeight(3 * scala);
+  fill("#461E4C");
+  circle(centerX, centerY, 670 * scala);
+  noStroke();
+
+  let diametroPallino = 53 * scala;
+  let spacing = 55 * scala; //spazio tra le colonne di pallini
+
+  let raggioCerchio = 292 * scala; //larghezza cerchio fatto dai pallini
   let tuttiICerchi = [];
 
   let colonne = 11; //colonne di pallini che formano il cerchio
@@ -149,7 +204,7 @@ function draw() {
     // creiamo l'onda centrale basata sul seno della coordinata x
     let normalX = map(p.x, centerX - raggioCerchio, centerX + raggioCerchio, -PI, PI); //map converte la coordinata x del singolo pallino(p) in un valore compreso tra meno pigreco e pigreco
     // serve mettere anche centerX-raggioCerchio, ... perche voglio che i pallini colorati a curva stiano compresi tra i deu bordi più estremi a destra e sinistra del cerchio  
-    let curvaY = centerY + sin(normalX) * 35; // 35 dà l'altezza della curva
+    let curvaY = centerY + sin(normalX) * 60 * scala; // 60*scala dà l'altezza della curva
  
     p.distCurva = abs(p.y - curvaY); //distCurva è una proprietà relativa a ogni palllino
     //con abs ricaviamo il valore assoluto della distanza tra la y del pallino e la y della curva (che ancora non è fatta di pallini colorati)
@@ -173,14 +228,14 @@ function draw() {
     let p = pallini100[i];
 
     // Se il pallino fa parte delle sotto i 15, si sovrappone ed è più scuro
-    if (p.isSotto15) {
-      fill(234, 186, 160); 
+    if (p.isSotto15 && vista === "sotto15") {
+      fill("#F3B89C");
       noStroke();
     } else if (p.isSotto18) {
-      fill(225,146,124); 
+      fill("#EF8D77");
       noStroke();
     } else {
-      fill(84, 59, 94);
+      fill("#583A61");
       noStroke();
     }
 

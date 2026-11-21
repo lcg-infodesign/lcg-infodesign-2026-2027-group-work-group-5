@@ -3,10 +3,12 @@ let selectedCountry = "";
 let valorePercentualeSotto18 = 0;
 let valorePercentualeSotto15 = 0;
 
+let vista = "sotto18";
+
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont('monospace');
+  textFont("Stack Sans Headline");
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
@@ -55,36 +57,88 @@ function percentualePaese() {
 
 
 function draw() {
-  background(65, 32, 74);
+  background("#461E4C");
+
+  let scala = min(width / 1920, height / 1080); //scalare gli elementi in base alla grandezza del monitor
+
+  noStroke();
+  fill("#7a4c20");
+  rect(0, height * 0.75, width, height * 0.15);
+  fill("#56310f");
+  rect(0, height * 0.90, width, height * 0.10);
+
 
   // titolo con il nome del paese 
   let nomePaese = "";
   
   if (selectedCountry) {
     nomePaese = selectedCountry; // se c'è il paese scrive il nome
-  } else {
+    } else {
     nomePaese = "PAESE NON SPECIFICATO"; // se non c'è scrive questo
   }
-  fill(248, 237, 255);
-  noStroke();
-  textSize(36);
-  textAlign(LEFT, TOP);
-  text(nomePaese, 60, 60);
 
-  // testo femmine sotto i 18
+
+  fill("#FFFCF2");
+  noStroke();
+  textFont("Poppins");
+  textStyle(BOLD);
+  textSize(88 * scala);
+  textAlign(LEFT, BASELINE);
+  text(nomePaese, 76 * scala, 239 * scala);
+  textFont("Stack Sans Headline");
+  textStyle(NORMAL);
+
+  //testo femmine sotto i 18
   let testoValoreSotto18 = "";
 
   if (valorePercentualeSotto18) { // controlla se esiste una percentuale valida
     testoValoreSotto18 = valorePercentualeSotto18 + "%"; // se c'è, aggiunge il simbolo percentuale
-  } else {
+    } else {
     testoValoreSotto18 = "0%"; // altrimenti scrive che non ci sono dati
   }
 
-  textSize(14);
-  fill(248, 237, 255);
-  text("Matrimoni precoci che coinvolgono femmine sotto i 18 anni: " + testoValoreSotto18, 60, 110);
 
-  // testo femmine sotto i 15
+  //sottotitolo che varia
+  let titoloGrassetto = "girls under 18";
+  let numeroGrande = testoValoreSotto18;
+  let coloreNumero = "#EF8D77";
+  let frase = "Every dot represents 1% of girls married under 18 in the country.";
+
+  if (vista === "sotto15") { //se si clicca sul minori di 15 cambia il testo e i colori
+    titoloGrassetto = "girls under 15";
+    numeroGrande = valorePercentualeSotto15 + "%";
+    coloreNumero = "#F3B89C"; // pesca
+    frase = "Within the " + valorePercentualeSotto18 + "% of girls married under 18,  " + valorePercentualeSotto15 + "% of them were under 15.";
+  }
+
+  textSize(22 * scala);
+  fill("#FFFCF2");
+  textStyle(NORMAL);
+  text("Child Marriage for ", 81 * scala, 284 * scala);
+
+  let larghezza = fontWidth("Child Marriage for "); //per personalizzare anche la dicitura del sottotitolo
+  textStyle(BOLD);
+  text(titoloGrassetto, 81 * scala + larghezza, 284 * scala);
+  textStyle(NORMAL);
+
+  textFont("Poppins");
+  textStyle(BOLD);
+  fill(coloreNumero);
+  textSize(175 * scala);
+  textAlign(CENTER, BASELINE);
+  text(numeroGrande, width * 0.85, height * 0.50);
+
+  textFont("Stack Sans Headline");
+  textStyle(NORMAL);
+  fill("#FFFCF2");
+  textSize(22 * scala);
+  textAlign(CENTER, TOP);
+  let larghezzaFrase = width * 0.22;
+  text(frase, width * 0.85 - larghezzaFrase / 2, height * 0.54, larghezzaFrase);
+
+  textAlign(LEFT, TOP);
+
+  //testo femmine sotto i 15
   let testoValoreSotto15 = "";
 
   if (valorePercentualeSotto15) { 
@@ -93,84 +147,103 @@ function draw() {
     testoValoreSotto15 = "0%"; 
   }
 
-  textSize(14);
-  fill(248, 237, 255);
-  text("Matrimoni precoci che coinvolgono femmine sotto i 15 anni: " + testoValoreSotto15, 60, 135);
 
-
-  // pallini
+  //pallini
   let centerX = width / 2;
-  let centerY = height / 2 + 10; // centrato leggermente per fare spazio alla legenda in basso
-  let diametroPallino = 26;
-  let spacing = 32; // spazio tra le colonne di pallini
+  let centerY = height * 0.57;
 
-  let raggioCerchio = 170; // larghezza cerchio fatto dai pallini
+  stroke("#87D5F6");
+  strokeWeight(3 * scala);
+  fill("#461E4C");
+  circle(centerX, centerY, 670 * scala);
+  noStroke();
+
+  let diametroPallino = 53 * scala;
+  let spacing = 55 * scala; //spazio tra le colonne di pallini
+
+  let raggioCerchio = 292 * scala; //larghezza cerchio fatto dai pallini
   let tuttiICerchi = [];
 
-  let colonne = 11; // colonne di pallini che formano il cerchio
+  let colonne = 11; //colonne di pallini che formano il cerchio
   let startX = centerX - (colonne * spacing) / 2;
   let startY = centerY - (colonne * spacing) / 2;
 
-  for (let riga = 0; riga < colonne; riga++) { // cicli annidati per muoversi su riga e colonna
+  for (let riga = 0; riga < colonne; riga++) { //faccio un for dentro un for = cicli annidati --> serve perchè mi devo muovere contemporaneamente sulle due dimensioni riga-colonna
+    //ogni volta che il ciclo della riga compie un passo (quindi scende di una riga), il ciclo della colonna scorre tutte le colonne di quella riga, da sinistra a destra, fino alla fine
     for (let col = 0; col < colonne; col++) {
       let x = startX + col * spacing + spacing / 2;
       let y = startY + riga * spacing + spacing / 2;
+      //parto da startX, che è il bordo più a sinistra che c'è, da qui aggiungo il numero della colonna per la spaziatura (32) 
+      // poi aggiungo anche la spaziatura/2 in modo che il pallino sia centrato nel suo quadratino della griglia invisibile
 
-      let distanzaDalCentro = dist(centerX, centerY, x, y); // distanza dal centro del singolo pallino
+      let distanzaDalCentro = dist(centerX, centerY, x, y); //distanza dal centro del singolo pallino
       if (distanzaDalCentro < raggioCerchio) {
-        tuttiICerchi.push({ x: x, y: y }); 
+        tuttiICerchi.push({ x: x, y: y }); //.push mette dentro l'array (prima vuoto) ciò che c'è dentro alla parentesi. come x mette la x del pallino appena trovata, come y la y
       }
     }
   }
 
 
-  // creazione del cerchio di pallini ordinati per vicinanza al centro
-  tuttiICerchi.sort(function(a, b) { 
-    return dist(centerX, centerY, a.x, a.y) - dist(centerX, centerY, b.x, b.y); 
+  //creazione del cerchio di pallini
+  tuttiICerchi.sort(function(a, b) { //.sort ordina gli elementi della lista, prendendone due alla volta, cioè a e b
+    return dist(centerX, centerY, a.x, a.y) - dist(centerX, centerY, b.x, b.y); //restituisce un NUMERO, che è la differenza tra la distanza delle coordinate del centro e le coordinate di a MENO la distanza tra le coordinate del centro e le coordinate di b
+    //.sort guarda il segno di return e mette in ordine i pallini nell'array in base alla vicinanza al centro
   });
 
-  let pallini100 = tuttiICerchi.slice(0, 100); // prende i 100 pallini più vicini al centro
+  let pallini100 = tuttiICerchi.slice(0, 100); //.slice(0, 100) prende la lista e taglia via tutto ciò che viene dopo il centesimo elemento
+  // cosi la variabile pallini100 ha i 100 pallini più vicini al centro geometrico del cerchio, scartando i pallini in eccesso (perchè in tutto sarebbero 121, 11*11) --> così la figura è un cerchio e non un quadrato !
 
-
-  // curva 
-  let palliniColoratiSotto18 = round(valorePercentualeSotto18); // arrotonda all'intero più vicino
-  let palliniColoratiSotto15 = round(valorePercentualeSotto15); 
+//curva 
+  //variabile per decidere quanti pallini colorare su un totale di 100 pallini
+  let palliniColoratiSotto18 = round(valorePercentualeSotto18); //round arrotornda il numero all'intero più vicino (per poi colorare quel nuemro di pallini su 100)
+  let palliniColoratiSotto15 = round(valorePercentualeSotto15); //quanti di quei pallini sono anche sotto i 15 anni
 
   for (let i = 0; i < pallini100.length; i++) {
-    let p = pallini100[i]; 
+    let p = pallini100[i]; // scegliamo un solo pallino tra i 100 usando l'indice i
 
-    let normalX = map(p.x, centerX - raggioCerchio, centerX + raggioCerchio, -PI, PI); 
-    let curvaY = centerY + sin(normalX) * 35; // altezza della curva
+    // creiamo l'onda centrale basata sul seno della coordinata x
+    let normalX = map(p.x, centerX - raggioCerchio, centerX + raggioCerchio, -PI, PI); //map converte la coordinata x del singolo pallino(p) in un valore compreso tra meno pigreco e pigreco
+    // serve mettere anche centerX-raggioCerchio, ... perche voglio che i pallini colorati a curva stiano compresi tra i deu bordi più estremi a destra e sinistra del cerchio  
+    let curvaY = centerY + sin(normalX) * 60 * scala; // 60*scala dà l'altezza della curva
  
-    p.distCurva = abs(p.y - curvaY); // valore assoluto della distanza dalla curva
+    p.distCurva = abs(p.y - curvaY); //distCurva è una proprietà relativa a ogni palllino
+    //con abs ricaviamo il valore assoluto della distanza tra la y del pallino e la y della curva (che ancora non è fatta di pallini colorati)
+    //serve il valore assoluto perchè il risultato della sottrazione potrebbe anche essere negativo, in quel caso sort (che è dopo) oridnerebbe i pallini in modo sballato 
   }
 
-  // ordiniamo i pallini in base alla vicinanza a questa curva fluida
-  pallini100.sort((a, b) => a.distCurva - b.distCurva); 
+  // ordiniamo i pallini in base alla vicinanza a questa curva fluida (che ancora è trastarente! stiamo decidendo i pallini che POI verranno colorati )
+  pallini100.sort((a, b) => a.distCurva - b.distCurva); //stessa cosa dell'ordine dei pallini ma non si tratta di vicinanza al centro ma alla curva
 
   for (let i = 0; i < pallini100.length; i++) {
-    pallini100[i].isSotto18 = (i < palliniColoratiSotto18); 
+    pallini100[i].isSotto18 = (i < palliniColoratiSotto18); // la proprietà isFemmina potrà valere solo true o false
+    //(i < palliniColorati) è una condizione di confronto booleana: i è l'indice di ciasscun pallino (da 0 a 99), palliniColorati è il numero totale di pallini che dobbiamo colorare (tipo se in Angola la percentuale delle ragazze è 23%, palliniColorati sarà 23).
+    //se il valore è maggiore, allora la condizione è falsa  e i pallini non si coloreranno
+
+    //visto che l'array è già ordinato dal più vicino alla curva al più lontano, i primi pallini sono automaticamente anche i più vicini per le sotto i 15 anni
     pallini100[i].isSotto15 = (i < palliniColoratiSotto15); 
   }
   
-  // disegno pallini
+  //disegno pallini
   for (let i = 0; i < pallini100.length; i++) {
     let p = pallini100[i];
 
-    if (p.isSotto15) {
-      fill(234, 186, 160); 
+    // Se il pallino fa parte delle sotto i 15, si sovrappone ed è più scuro
+    if (p.isSotto15 && vista === "sotto15") {
+      fill("#F3B89C");
       noStroke();
     } else if (p.isSotto18) {
-      fill(225, 146, 124); 
+      fill("#EF8D77");
       noStroke();
     } else {
-      fill(84, 59, 94);
+      fill("#583A61");
       noStroke();
     }
 
+    //disegno del pallino in generale, il fill è scritto sopra
     strokeWeight(1.5);
     circle(p.x, p.y, diametroPallino);
   }
+
 }
 
 

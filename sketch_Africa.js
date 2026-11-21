@@ -11,6 +11,8 @@ let paesiAfrica = [
   'United Republic of Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'
 ];
 
+let paesiConDati = {}; // dizionario per ora vuoto, per verificare quali paesi hanno dati nel CSV
+
 //griglia di pallini
 let diametro = 28;
 let spazioX = 140; //distanze orizzontali e verticali tra ogni pallino
@@ -21,15 +23,39 @@ let hoveredCountry; //chiamo la variabile vuota del paese su cui va il mouse
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont('monospace');
+  textFont("Stack Sans Headline");
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
+
+  verificaDisponibilitaDati();
+}
+
+//ciclo che scorre uno alla volta tutti i paesi dell'array paesiAfrica 
+function verificaDisponibilitaDati() {
+  for (let i = 0; i < paesiAfrica.length; i++) {
+    let paese = paesiAfrica[i];
+    let haDati = false; //per ogni paese parte ipotizzando che non abbia dati
+
+    for (let r = 0; r < myTable.getRowCount(); r++) {
+      let areaVal = myTable.getString(r, "area");
+      let measureVal = myTable.getString(r, "measure");
+      let disaggregationVal = myTable.getString(r, "disaggregation");
+      let valStringa = myTable.getString(r, "value");
+      let valNumero = parseFloat(valStringa);
+
+      //se la riga del CSV corrisponde al paese che stiamo analizzando, se la misura è in percentuale, se si riferisce al totale e se il numero è valido con number.isFinite allora HADATI è true
+      if (areaVal === paese && measureVal === "Percent" && disaggregationVal === "Total" && Number.isFinite(valNumero)) {
+        haDati = true;
+      }
+    }
+    paesiConDati[paese] = haDati; //salva il risultato true o false dentro al dizionario
+  }
 }
 
 function draw() {
-  background(255, 255, 255);
+  background("#461E4C");
 
-  fill(0);
+  fill("#FFFCF2");
   noStroke();
   textSize(42);
   text("AFRICA", 140, 80);
@@ -49,21 +75,33 @@ function draw() {
 
   for (let i = 0; i < paesiAfrica.length; i++) { //la i corrisponde a ogni nazione
     let paese = paesiAfrica[i]; //il paese è ogni elemento dell'array
+    let haDati = paesiConDati[paese]; // legge dal dizionario se quel paese ha i dati nel CSV (true o false)
 
     let d = dist(mouseX, mouseY, x, y); //d è la distanza tra le coordinate del mouse e le coordinate di ogni pallino
     let isHovered = (d < diametro / 2); //partendo dal centro, se d. è minore del raggio vuol dire che sono dentro al pallino
 
-    if (isHovered) { //se il mouse è dentro al pallino
+    if (haDati && isHovered) { //se il mouse è dentro al pallino E il paese ha i dati
       hoveredCountry = paese; //allora la variabile che prima era vuota, diventa uguale al paese
     } 
 
+    if (haDati) {
+      stroke("#FFFCF2");
+      strokeWeight(2);
+      fill("#FFFCF2"); 
+    } else {
+      noStroke();
+      fill(120); // pallino grigio non cliccabile
+    }
 
-    stroke(0,0,0);
-    strokeWeight(2);
     circle(x, y, diametro);
 
     noStroke();
-    fill(0);
+    if (haDati) {
+      fill("#FFFCF2"); // testo panna paese
+    } else {
+      fill("#8C7393"); // testo viola chiaro paese senza dati
+    }
+
     textSize(12);
     textAlign(CENTER, BOTTOM);
     text(paese, x, y - diametro / 2-8); //se non ci fosse il -8, la scritta sarebbe attaccata al bordo superiore del pallino, cioè y-raggio
@@ -81,7 +119,7 @@ function mousePressed() {
   if (hoveredCountry) { //se ho cliccato sopra uno dei pallini corrispondenti al paese
     let encodedCountry = encodeURIComponent(hoveredCountry); //fa si che il programma capisca anche se le scritte hanno apostrofi o accenti
     
-    window.location.href = "paeseAfrica.html?country=" + encodedCountry;
+    window.location.href = "paeseafrica.html?country=" + encodedCountry;
   }
 }
 

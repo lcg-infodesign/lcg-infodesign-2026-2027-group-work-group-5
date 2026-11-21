@@ -6,7 +6,7 @@ let yBarattoli; //la variabile y è unica perchè i barattoli e le scritte sono 
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont('monospace');
+  textFont("Stack Sans Headline");
   textSize(18);
 
   let spaziaturaOrizzontale = 230; 
@@ -25,72 +25,72 @@ function setup() {
 }
 
 function draw() {
-  background(255);
+  background("#461E4C");
 
   //barattolo Africa
-  fill(255); 
-  stroke(0); 
+  fill("#FFFCF2"); 
+  stroke("#FFFCF2"); 
   strokeWeight(2);
   rect(xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
 
   //testo Africa
   noStroke(); 
-  fill(0); 
+  fill("#461E4C"); 
   textAlign(CENTER, CENTER);
   text("Africa", xAfrica + larghezzaBarattolo / 2, yBarattoli + altezzaBarattolo / 2);
 
   //barattolo America
-  fill(255); 
-  stroke(0); 
+  fill("#FFFCF2"); 
+  stroke("#FFFCF2"); 
   strokeWeight(2);
   rect(xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
 
   //testo America
   noStroke(); 
-  fill(0); 
+  fill("#461E4C"); 
   textAlign(CENTER, CENTER);
   text("America", xAmerica + larghezzaBarattolo / 2, yBarattoli + altezzaBarattolo / 2);
 
   //barattolo Asia
-  fill(255); 
-  stroke(0); 
+  fill("#FFFCF2"); 
+  stroke("#FFFCF2"); 
   strokeWeight(2);
   rect(xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   
   //testo Asia
   noStroke(); 
-  fill(0); 
+  fill("#461E4C"); 
   textAlign(CENTER, CENTER);
   text("Asia", xAsia + larghezzaBarattolo / 2, yBarattoli + altezzaBarattolo / 2);
 
   //barattolo Europa
-  fill(255); 
-  stroke(0); 
+  fill("#FFFCF2"); 
+  stroke("#FFFCF2"); 
   strokeWeight(2);
   rect(xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   
   //testo Europa
   noStroke(); 
-  fill(0); 
+  fill("#461E4C"); 
   textAlign(CENTER, CENTER);
   text("Europa", xEuropa + larghezzaBarattolo / 2, yBarattoli + altezzaBarattolo / 2);
 
   //barattolo Oceania
-  fill(255); 
-  stroke(0); 
+  fill("#FFFCF2"); 
+  stroke("#FFFCF2"); 
   strokeWeight(2);
   rect(xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   
   //testo Oceania
   noStroke(); 
-  fill(0); 
+  fill("#461E4C"); 
   textAlign(CENTER, CENTER);
   text("Oceania", xOceania + larghezzaBarattolo / 2, yBarattoli + altezzaBarattolo / 2);
 }
 
 function mousePressed() {
   if (mouseX > xAfrica && mouseX < xAfrica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "africa.html";
+    window.location.href = "Africa.html";
   }
   if (mouseX > xAmerica && mouseX < xAmerica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
     window.location.href = "america.html";
@@ -110,7 +110,7 @@ function mousePressed() {
 //e contemporaneamente si trova minore del bordo destro (dato dal bordo sinistro + la larghezza del barattolo) 
 //e anche se il mouse y è maggiore del bordo in alto dei barattoli (quindi è dentro al barattolo) 
 //e contemporaneamente è minore del bordo basso (dato dal bordo alto + l'altezza del barattolo), 
-// allora quando clicco mi manda alla finestra africa.html
+// allora quando clicco mi manda alla finestra Africa.html
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
