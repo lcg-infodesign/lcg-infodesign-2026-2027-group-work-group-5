@@ -247,6 +247,7 @@ function draw() {
   
   interruttoreSwitch(scala);
   interruttoreVista(scala);
+  disegnoTarghetta(scala);
 
 }
 
@@ -322,6 +323,47 @@ function interruttoreVista (scala){
   
 }
 
+function disegnoTarghetta(scala){
+  push();
+  //disegno delle targhette
+  let yTarghette = height - 77 * scala;
+
+  targhetta(80 * scala, yTarghette, scala);
+  targhetta(410 * scala, yTarghette, scala);
+  targhetta(740 * scala, yTarghette, scala);
+  targhetta(width -330 * scala, yTarghette, scala);
+  //testi delle targhette
+  fill("#FFFCF2");
+  textFont("Stack Sans Headline");
+  textSize(18 * scala);
+  textAlign(CENTER, BASELINE);
+  let yTesto = yTarghette + 30 * scala;
+  text("Level of Education", 205 * scala, yTesto);
+  text("Residence", 535 * scala, yTesto);
+  text("Level of Wealth", 865 * scala, yTesto);
+  text("View the Overview", width - 205 * scala, yTesto);
+
+  pop();
+}
+
+function targhetta (x, y, scala){
+  //disegno dei rettangoli sotto delle targhette
+  let wTarghetta = 250 * scala;
+  let hTarghetta = 50 * scala;
+  let d = 30 * scala;
+
+  noStroke();
+  fill("#C69B4C");
+  rect(x, y, wTarghetta, hTarghetta);
+
+  fill("#56310f");
+  circle(x, y, d);
+  circle(x, y + hTarghetta, d);
+  circle(x + wTarghetta, y, d);
+  circle(x + wTarghetta, y + hTarghetta, d);
+
+}
+
 function mousePressed(){
   let scala = min(width/1920, height/1080);
 
@@ -364,8 +406,46 @@ function mousePressed(){
   }
   }
 
+  //click sulle targhette in basso
+  let yTarghetteSopra = height - 77 * scala;
+  let yTarghetteSotto = yTarghetteSopra + 50 * scala;
+  let dentroTargY = mouseY >= yTarghetteSopra && mouseY <= yTarghetteSotto;
+  
+  let eduX1 = 80 * scala;
+  let eduX2 = 330 * scala;
+  let dentroEduX = mouseX >= eduX1 && mouseX <= eduX2;
+
+  let resX1 = 410 * scala;
+  let resX2 = 660 * scala;
+  let dentroResX = mouseX >= resX1 && mouseX <= resX2;
+
+  let weaX1 = 740 * scala;
+  let weaX2 = 990 * scala;
+  let dentroWeaX = mouseX >= weaX1 && mouseX <= weaX2;
+
+  let ovX1 = width - 330 * scala;
+  let ovX2 = width - 80 * scala;
+  let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
+
+  //collegamenti targhette - pagine
+  if(dentroEduX && dentroTargY){
+    window.location.href = "education.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+  if(dentroResX && dentroTargY){
+    window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+  if(dentroWeaX && dentroTargY){
+    window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+  if(dentroOvX && dentroTargY){
+    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry);
+  }
 
 }
+
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
