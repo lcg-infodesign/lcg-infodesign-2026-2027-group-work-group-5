@@ -3,7 +3,8 @@ let selectedCountry = "";
 let valorePercentualeSotto18 = 0;
 let valorePercentualeSotto15 = 0;
 
-let vista = "sotto18"; //per modificare la vista della biglia ed i testi
+let vista = "girls"
+let vistaUnder = "sotto18"; //per modificare la vista della biglia ed i testi
 
 
 async function setup() {
@@ -84,7 +85,7 @@ function draw() {
   textStyle(BOLD);
   textSize(88 * scala);
   textAlign(LEFT, BASELINE);
-  text(nomePaese, 76 * scala, 239 * scala);
+  text(nomePaese, 75 * scala, 240 * scala);
   textFont("Stack Sans Headline");
   textStyle(NORMAL);
 
@@ -104,7 +105,7 @@ function draw() {
   let coloreNumero = "#EF8D77";
   let frase = "Every dot represents 1% of girls married under 18 in the country.";
 
-  if (vista === "sotto15") { //se si clicca sul minori di 15 cambia il testo e i colori
+  if (vistaUnder === "sotto15") { //se si clicca sul minori di 15 cambia il testo e i colori
     titoloGrassetto = "girls under 15";
     numeroGrande = valorePercentualeSotto15 + "%";
     coloreNumero = "#F3B89C"; // pesca
@@ -114,11 +115,11 @@ function draw() {
   textSize(22 * scala);
   fill("#FFFCF2");
   textStyle(NORMAL);
-  text("Child Marriage for ", 81 * scala, 284 * scala);
+  text("Child Marriage for ", 80 * scala, 285 * scala);
 
   let larghezza = fontWidth("Child Marriage for "); //per personalizzare anche la dicitura del sottotitolo
   textStyle(BOLD);
-  text(titoloGrassetto, 81 * scala + larghezza, 284 * scala);
+  text(titoloGrassetto, 80 * scala + larghezza, 285 * scala);
   textStyle(NORMAL);
 
   textFont("Poppins");
@@ -228,7 +229,7 @@ function draw() {
     let p = pallini100[i];
 
     // Se il pallino fa parte delle sotto i 15, si sovrappone ed è più scuro
-    if (p.isSotto15 && vista === "sotto15") {
+    if (p.isSotto15 && vistaUnder === "sotto15") {
       fill("#F3B89C");
       noStroke();
     } else if (p.isSotto18) {
@@ -243,6 +244,126 @@ function draw() {
     strokeWeight(1.5);
     circle(p.x, p.y, diametroPallino);
   }
+  
+  interruttoreSwitch(scala);
+  interruttoreVista(scala);
+
+}
+
+function interruttoreSwitch (scala){
+  let cursoreX;
+  push();
+//disegno l'interruttore per cambiare da ragazze a ragazzi
+  noStroke();
+  textFont("Stack Sans Headline");
+  fill("#FFFCF2");
+  textSize(18 * scala);
+
+  //testo di sinistra
+  textAlign(LEFT, BASELINE);
+  text("Girls", 80 * scala, 480 * scala);
+
+  //testo di destra
+  textAlign(RIGHT, BASELINE);
+  text("Boys", 540 * scala, 480 * scala);
+
+  //bottone switch disegno
+  noFill();
+  stroke("#FFFCF2");
+  strokeWeight(2 * scala);
+  rect(80 * scala, 500 * scala, 460 * scala, 20 * scala, 10 * scala);
+
+  noStroke();
+  fill("#FFFCF2");
+  if(vista === "girls"){
+    cursoreX = 80;
+  }else {
+    cursoreX = 515;
+  }
+
+  rect(cursoreX * scala, 501 * scala, 24 * scala, 18 * scala, 7 * scala);
+  pop();
+  
+}
+
+function interruttoreVista (scala){
+  let cursoreX;
+  push();
+//disegno l'interruttore per cambiare da ragazze under 18 a ragazze under 15
+  noStroke();
+  textFont("Stack Sans Headline");
+  fill("#FFFCF2");
+  textSize(18 * scala);
+
+  //testo di sinistra
+  textAlign(LEFT, BASELINE);
+  text("Under 18", 80 * scala, 600 * scala);
+
+  //testo di destra
+  textAlign(RIGHT, BASELINE);
+  text("Under 15", 540 * scala, 600 * scala);
+
+  //disegno bottone
+  noFill();
+  stroke("#FFFCF2");
+  strokeWeight(2 * scala);
+  rect(180 * scala, 584 * scala, 250 * scala, 20 * scala, 10 * scala);
+
+  noStroke();
+  fill("#FFFCF2");
+  if(vistaUnder === "sotto18"){
+    cursoreX = 180;
+  }else {
+    cursoreX = 405;
+  }
+
+  rect(cursoreX * scala, 585 * scala, 24 * scala, 18 * scala, 7 * scala);
+  pop();
+  
+}
+
+function mousePressed(){
+  let scala = min(width/1920, height/1080);
+
+  //mousePressed per bottone ragazze - ragazzi
+  let sx1 = 80 * scala;
+  let sx2 = 540 * scala;
+  let sy1 = 470 * scala;
+  let sy2 = 539 * scala;
+  let centroSwitch = 310 * scala;
+
+  let dentroSwitchX = mouseX >= sx1 && mouseX <= sx2;
+  let dentroSwitchY = mouseY >= sy1 && mouseY <= sy2;
+
+  if (dentroSwitchX && dentroSwitchY){
+    if(mouseX < centroSwitch){
+      vista = "girls";
+    }else {
+      vista = "boys"; //per i maschi c'è ancora da fare la biglia con i valori quindi se la cambiamo non succede niente
+    }
+  }
+ 
+ //mousePressed per bottone under 18 - under 15
+  //zona cliccabile dell'interruttore under 18 - under 15
+  let x1 = 80 * scala;
+  let x2 = 540 * scala;
+  let y1 = 575 * scala;
+  let y2 = 610 * scala;
+
+  let centro = 305 * scala; // centro dell'interruttore
+
+  //spazio in cui poter cliccare per cambiare valore
+  let dentroOrizzontale = mouseX >= x1 && mouseX <= x2;
+  let dentroVerticale = mouseY >= y1 && mouseY <= y2;
+
+  if (dentroOrizzontale && dentroVerticale){
+    if(mouseX <centro){
+      vistaUnder = "sotto18";
+    } else {
+    vistaUnder = "sotto15";
+  }
+  }
+
 
 }
 
