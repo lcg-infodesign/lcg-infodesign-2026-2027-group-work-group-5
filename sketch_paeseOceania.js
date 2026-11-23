@@ -3,7 +3,8 @@ let selectedCountry = "";
 let valorePercentualeSotto18 = 0;
 let valorePercentualeSotto15 = 0;
 
-let vista = "sotto18";
+let vista = "girls"
+let vistaUnder = "sotto18"; //per modificare la vista della biglia ed i testi
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -103,7 +104,7 @@ function draw() {
   let coloreNumero = "#EF8D77";
   let frase = "Every dot represents 1% of girls married under 18 in the country.";
 
-  if (vista === "sotto15") { //se si clicca sul minori di 15 cambia il testo e i colori
+  if (vistaUnder === "sotto15") { //se si clicca sul minori di 15 cambia il testo e i colori
     titoloGrassetto = "girls under 15";
     numeroGrande = valorePercentualeSotto15 + "%";
     coloreNumero = "#F3B89C"; // pesca
@@ -227,7 +228,7 @@ function draw() {
     let p = pallini100[i];
 
     // Se il pallino fa parte delle sotto i 15, si sovrappone ed è più scuro
-    if (p.isSotto15 && vista === "sotto15") {
+    if (p.isSotto15 && vistaUnder === "sotto15") {
       fill("#F3B89C");
       noStroke();
     } else if (p.isSotto18) {
@@ -243,8 +244,206 @@ function draw() {
     circle(p.x, p.y, diametroPallino);
   }
 
+  interruttoreSwitch(scala);
+  interruttoreVista(scala);
+  disegnoTarghetta(scala);
+
 }
 
+function interruttoreSwitch (scala){
+  let cursoreX;
+  push();
+//disegno l'interruttore per cambiare da ragazze a ragazzi
+  noStroke();
+  textFont("Stack Sans Headline");
+  fill("#FFFCF2");
+  textSize(18 * scala);
+
+  //testo di sinistra
+  textAlign(LEFT, BASELINE);
+  text("Girls", 80 * scala, 480 * scala);
+
+  //testo di destra
+  textAlign(RIGHT, BASELINE);
+  text("Boys", 540 * scala, 480 * scala);
+
+  //bottone switch disegno
+  noFill();
+  stroke("#FFFCF2");
+  strokeWeight(2 * scala);
+  rect(80 * scala, 500 * scala, 460 * scala, 20 * scala, 10 * scala);
+
+  noStroke();
+  fill("#FFFCF2");
+  if(vista === "girls"){
+    cursoreX = 80;
+  }else {
+    cursoreX = 515;
+  }
+
+  rect(cursoreX * scala, 501 * scala, 24 * scala, 18 * scala, 7 * scala);
+  pop();
+  
+}
+
+function interruttoreVista (scala){
+  let cursoreX;
+  push();
+//disegno l'interruttore per cambiare da ragazze under 18 a ragazze under 15
+  noStroke();
+  textFont("Stack Sans Headline");
+  fill("#FFFCF2");
+  textSize(18 * scala);
+
+  //testo di sinistra
+  textAlign(LEFT, BASELINE);
+  text("Under 18", 80 * scala, 600 * scala);
+
+  //testo di destra
+  textAlign(RIGHT, BASELINE);
+  text("Under 15", 540 * scala, 600 * scala);
+
+  //disegno bottone
+  noFill();
+  stroke("#FFFCF2");
+  strokeWeight(2 * scala);
+  rect(180 * scala, 584 * scala, 250 * scala, 20 * scala, 10 * scala);
+
+  noStroke();
+  fill("#FFFCF2");
+  if(vistaUnder === "sotto18"){
+    cursoreX = 180;
+  }else {
+    cursoreX = 405;
+  }
+
+  rect(cursoreX * scala, 585 * scala, 24 * scala, 18 * scala, 7 * scala);
+  pop();
+  
+}
+
+function disegnoTarghetta(scala){
+  push();
+  //disegno delle targhette
+  let yTarghette = height - 77 * scala;
+
+  targhetta(80 * scala, yTarghette, scala);
+  targhetta(410 * scala, yTarghette, scala);
+  targhetta(740 * scala, yTarghette, scala);
+  targhetta(width -330 * scala, yTarghette, scala);
+  //testi delle targhette
+  fill("#FFFCF2");
+  textFont("Stack Sans Headline");
+  textSize(18 * scala);
+  textAlign(CENTER, BASELINE);
+  let yTesto = yTarghette + 30 * scala;
+  text("Level of Education", 205 * scala, yTesto);
+  text("Residence", 535 * scala, yTesto);
+  text("Level of Wealth", 865 * scala, yTesto);
+  text("View the Overview", width - 205 * scala, yTesto);
+
+  pop();
+}
+
+function targhetta (x, y, scala){
+  //disegno dei rettangoli sotto delle targhette
+  let wTarghetta = 250 * scala;
+  let hTarghetta = 50 * scala;
+  let d = 30 * scala;
+
+  noStroke();
+  fill("#C69B4C");
+  rect(x, y, wTarghetta, hTarghetta);
+
+  fill("#56310f");
+  circle(x, y, d);
+  circle(x, y + hTarghetta, d);
+  circle(x + wTarghetta, y, d);
+  circle(x + wTarghetta, y + hTarghetta, d);
+
+}
+
+function mousePressed(){
+  let scala = min(width/1920, height/1080);
+
+  //mousePressed per bottone ragazze - ragazzi
+  let sx1 = 80 * scala;
+  let sx2 = 540 * scala;
+  let sy1 = 470 * scala;
+  let sy2 = 539 * scala;
+  let centroSwitch = 310 * scala;
+
+  let dentroSwitchX = mouseX >= sx1 && mouseX <= sx2;
+  let dentroSwitchY = mouseY >= sy1 && mouseY <= sy2;
+
+  if (dentroSwitchX && dentroSwitchY){
+    if(mouseX < centroSwitch){
+      vista = "girls";
+    }else {
+      vista = "boys"; //per i maschi c'è ancora da fare la biglia con i valori quindi se la cambiamo non succede niente
+    }
+  }
+ 
+ //mousePressed per bottone under 18 - under 15
+  //zona cliccabile dell'interruttore under 18 - under 15
+  let x1 = 80 * scala;
+  let x2 = 540 * scala;
+  let y1 = 575 * scala;
+  let y2 = 610 * scala;
+
+  let centro = 305 * scala; // centro dell'interruttore
+
+  //spazio in cui poter cliccare per cambiare valore
+  let dentroOrizzontale = mouseX >= x1 && mouseX <= x2;
+  let dentroVerticale = mouseY >= y1 && mouseY <= y2;
+
+  if (dentroOrizzontale && dentroVerticale){
+    if(mouseX <centro){
+      vistaUnder = "sotto18";
+    } else {
+    vistaUnder = "sotto15";
+  }
+  }
+
+  //click sulle targhette in basso
+  let yTarghetteSopra = height - 77 * scala;
+  let yTarghetteSotto = yTarghetteSopra + 50 * scala;
+  let dentroTargY = mouseY >= yTarghetteSopra && mouseY <= yTarghetteSotto;
+  
+  let eduX1 = 80 * scala;
+  let eduX2 = 330 * scala;
+  let dentroEduX = mouseX >= eduX1 && mouseX <= eduX2;
+
+  let resX1 = 410 * scala;
+  let resX2 = 660 * scala;
+  let dentroResX = mouseX >= resX1 && mouseX <= resX2;
+
+  let weaX1 = 740 * scala;
+  let weaX2 = 990 * scala;
+  let dentroWeaX = mouseX >= weaX1 && mouseX <= weaX2;
+
+  let ovX1 = width - 330 * scala;
+  let ovX2 = width - 80 * scala;
+  let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
+
+  //collegamenti targhette - pagine
+  if(dentroEduX && dentroTargY){
+    window.location.href = "education.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+  if(dentroResX && dentroTargY){
+    window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+  if(dentroWeaX && dentroTargY){
+    window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+  if(dentroOvX && dentroTargY){
+    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+}
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
