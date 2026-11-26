@@ -1,14 +1,53 @@
 let myTable;
-let paesiAmerica = [
-  'Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize', 
+
+let paesiContinente = {
+
+  Africa: ['Algeria', 'Angola', 'Benin', 'Burkina Faso', 'Burundi', 'Cabo Verde', 
+  'Cameroon', 'Central African Republic', 'Chad', 'Comoros', 'Congo', 
+  "Côte d'Ivoire", 'Democratic Republic of the Congo', 'Djibouti', 'Egypt', 
+  'Equatorial Guinea', 'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia', 
+  'Ghana', 'Guinea', 'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya', 
+  'Madagascar', 'Malawi', 'Mali', 'Mauritania', 'Morocco', 'Mozambique', 
+  'Namibia', 'Niger', 'Nigeria', 'Rwanda', 'Sao Tome and Principe', 'Senegal', 
+  'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan', 
+  'United Republic of Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'],
+
+  America: ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize', 
   'Bolivia (Plurinational State of)', 'Brazil', 'Canada', 'Chile', 'Colombia', 
   'Costa Rica', 'Cuba', 'Dominica', 'Dominican Republic', 'Ecuador', 
   'El Salvador', 'Grenada', 'Guatemala', 'Guyana', 'Haiti', 'Honduras', 
   'Jamaica', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay', 'Peru', 
   'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 
   'Suriname', 'Trinidad and Tobago', 'Turks and Caicos Islands', 
-  'United States', 'Uruguay', 'Venezuela (Bolivarian Republic of)'
-];
+  'United States', 'Uruguay', 'Venezuela (Bolivarian Republic of)'],
+
+  Asia: ['Afghanistan', 'Armenia', 'Azerbaijan', 'Bangladesh', 'Bhutan', 'Cambodia', 
+  'China', "Democratic People's Republic of Korea", 'Georgia', 'India', 
+  'Indonesia', 'Iran (Islamic Republic of)', 'Iraq', 'Israel', 'Jordan', 
+  'Kazakhstan', 'Kyrgyzstan', "Lao People's Democratic Republic", 'Lebanon', 
+  'Malaysia', 'Maldives', 'Mongolia', 'Myanmar', 'Nepal', 'Oman', 
+  'Pakistan', 'Philippines', 'Qatar', 'Saudi Arabia', 'Singapore', 
+  'Sri Lanka', 'State of Palestine', 'Syrian Arab Republic', 'Tajikistan', 
+  'Thailand', 'Timor-Leste', 'Turkmenistan', 'Türkiye', 'Uzbekistan', 
+  'Viet Nam', 'Yemen'],
+
+  Europa: ['Albania', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina', 
+  'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark', 'Estonia', 
+  'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Iceland', 
+  'Ireland', 'Italy', 'Kosovo (UNSCR 1244)', 'Latvia', 'Lithuania', 
+  'Luxembourg', 'Malta', 'Montenegro', 'Netherlands', 'North Macedonia', 
+  'Norway', 'Poland', 'Portugal', 'Republic of Moldova', 'Romania', 
+  'Russian Federation', 'Serbia', 'Slovakia', 'Slovenia', 'Spain', 
+  'Sweden', 'Switzerland', 'Ukraine', 'United Kingdom'],
+
+  Oceania: ['Australia', 'Fiji', 'Kiribati', 'Marshall Islands', 'Micronesia (Federated States of)', 
+  'Nauru', 'New Zealand', 'Palau', 'Papua New Guinea', 'Samoa', 
+  'Solomon Islands', 'Tonga', 'Tuvalu', 'Vanuatu']
+
+};
+
+let continente; //continente scelto
+let paesi; //paesi del relativo continente
 
 let paesiConDati = {}; // dizionario per ora vuoto, per verificare quali paesi hanno dati nel CSV
 
@@ -26,13 +65,22 @@ async function setup() {
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
+  let params = getURLParams();
+  if (params.continente) {
+    continente = params.continente;
+  } else {
+    continente = "Africa"
+  }
+
+  paesi = paesiContinente[continente] //dalla lista con tutti i paesi prende quella scelta
+
   verificaDisponibilitaDati();
 }
 
-//ciclo che scorre uno alla volta tutti i paesi dell'array paesiAmerica 
+//ciclo che scorre uno alla volta tutti i paesi dell'array paesi 
 function verificaDisponibilitaDati() {
-  for (let i = 0; i < paesiAmerica.length; i++) {
-    let paese = paesiAmerica[i];
+  for (let i = 0; i < paesi.length; i++) {
+    let paese = paesi[i];
     let haDati = false; //per ogni paese parte ipotizzando che non abbia dati
 
     for (let r = 0; r < myTable.getRowCount(); r++) {
@@ -51,17 +99,16 @@ function verificaDisponibilitaDati() {
   }
 }
 
-
 function draw() {
   background("#461E4C");
 
   fill("#FFFCF2");
   noStroke();
   textSize(42);
-  text("AMERICA", 140, 80);
+  text(continente.toUpperCase(), 140, 80); //to upper case rende le parole in maiuscolo
 
   textSize(14);
-  text("Paesi totali nel continente: " + paesiAmerica.length, 180, 115);
+  text("Paesi considerati: " + paesi.length, 180, 115);
 
  
   //coordinate pallino
@@ -73,9 +120,9 @@ function draw() {
 
   hoveredCountry = null; //permette di azzerare l'hovered
 
-  for (let i = 0; i < paesiAmerica.length; i++) { //la i corrisponde a ogni nazione
-    let paese = paesiAmerica[i]; //il paese è ogni elemento dell'array
-    let haDati = paesiConDati[paese]; // legge dal dizionario se quel paese haDati è true o false (quindi se ci sono i dati nel CSV o no)
+  for (let i = 0; i < paesi.length; i++) { //la i corrisponde a ogni nazione
+    let paese = paesi[i]; //il paese è ogni elemento dell'array
+    let haDati = paesiConDati[paese]; // legge dal dizionario se quel paese ha i dati nel CSV (true o false)
 
     let d = dist(mouseX, mouseY, x, y); //d è la distanza tra le coordinate del mouse e le coordinate di ogni pallino
     let isHovered = (d < diametro / 2); //partendo dal centro, se d. è minore del raggio vuol dire che sono dentro al pallino
@@ -97,9 +144,9 @@ function draw() {
 
     noStroke();
     if (haDati) {
-      fill("#FFFCF2"); // testo nero paese 
+      fill("#FFFCF2"); // testo panna paese
     } else {
-      fill("#8C7393"); // testo grigio paese senza dati
+      fill("#8C7393"); // testo viola chiaro paese senza dati
     }
 
     textSize(12);
@@ -119,7 +166,7 @@ function mousePressed() {
   if (hoveredCountry) { //se ho cliccato sopra uno dei pallini corrispondenti al paese
     let encodedCountry = encodeURIComponent(hoveredCountry); //fa si che il programma capisca anche se le scritte hanno apostrofi o accenti
     
-    window.location.href = "paeseAmerica.html?country=" + encodedCountry;
+    window.location.href = "paese.html?country=" + encodedCountry + "&continente=" + continente;
   }
 }
 
@@ -127,3 +174,5 @@ function mousePressed() {
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }//rende la pagina responsive
+
+

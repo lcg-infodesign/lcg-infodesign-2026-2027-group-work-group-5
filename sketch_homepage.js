@@ -90,19 +90,19 @@ function draw() {
 
 function mousePressed() {
   if (mouseX > xAfrica && mouseX < xAfrica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "Africa.html";
+    window.location.href = "continente.html?continente=Africa";
   }
   if (mouseX > xAmerica && mouseX < xAmerica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "america.html";
+    window.location.href = "continente.html?continente=America";
   }
   if (mouseX > xAsia && mouseX < xAsia + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "asia.html";
+    window.location.href = "continente.html?continente=Asia";
   }
   if (mouseX > xEuropa && mouseX < xEuropa + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "europa.html";
+    window.location.href = "continente.html?continente=Europa";
   }
   if (mouseX > xOceania && mouseX < xOceania + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "oceania.html";
+    window.location.href = "continente.html?continente=Oceania";
   }
 }
 
