@@ -17,9 +17,26 @@ let discoverY;
 let larghezzaDiscover = 400;
 let altezzaDiscover = 150;
 
-function setup() {
+
+//creo le variabili per inserire i png
+let imgBarattoloBiglie;
+let imgBigliaPallini1;
+let imgBigliaPallini2;
+let imgBigliaSingolaGrande;
+let imgBigliaSingola;
+let imgComposizioneBiglie;
+
+async function setup() {
   createCanvas(windowWidth, windowHeight);
   textAlign(CENTER, CENTER);
+
+  //inserisco le immagini
+  imgBarattoloBiglie = await loadImage("assets/barattolo_biglie.png");
+  imgBigliaPallini1 = await loadImage("assets/biglia_pallini_1.png");
+  imgBigliaPallini2 = await loadImage("assets/biglia_pallini_2.png");
+  imgBigliaSingolaGrande = await loadImage("assets/biglia_singola_grande.png");
+  imgBigliaSingola = await loadImage("assets/biglia_singola.png");
+  imgComposizioneBiglie = await loadImage("assets/composizione_biglie.png");
 }
 
 function draw() {
@@ -166,13 +183,54 @@ function draw() {
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
 
-   //SCHERMATA 5 
+//SCHERMATA 4 (parte due) 
    else if (schermata === 5) {
+    
+    let altezzaImmagine = height * 0.65;
+    let proporzione = imgComposizioneBiglie.width / imgComposizioneBiglie.height;
+    let larghezzaImmagine = altezzaImmagine * proporzione;
+
+    imageMode(CENTER);
+    image(imgComposizioneBiglie, width / 2, height * 0.50, larghezzaImmagine, altezzaImmagine);
+    imageMode(CORNER);
+
+    // disegno dei bottoni
+    fill("#461E4C")
+    stroke("#FFFCF2");
+    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
+    fill("#FFFCF2");
+    textFont("Poppins");
+    textSize(20);
+    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
+
+    fill("#461E4C")
+    stroke("#FFFCF2");
+    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
+    fill("#FFFCF2");
+    textFont("Poppins");
+    textSize(20);
+    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+  }
+
+
+
+   //SCHERMATA 5 
+   else if (schermata === 6) {
     fill("#FFFCF2");
     textFont("Stack Sans Headline");
     textStyle(NORMAL);
     textSize(60);
-    text("Each jar represents a continent.", width / 2, height / 2-150);
+    text("Each jar represents a continent.", width / 2, height / 2-200);
+
+   
+    let altezzaImmagine = height * 0.42;
+    let proporzione = imgBarattoloBiglie.width / imgBarattoloBiglie.height;
+    let larghezzaImmagine = altezzaImmagine * proporzione;
+
+
+    imageMode(CENTER);
+    image(imgBarattoloBiglie, width / 2, height * 0.56, larghezzaImmagine, altezzaImmagine);
+    imageMode(CORNER);
 
     // disegno dei bottoni
     fill("#461E4C")
@@ -193,12 +251,55 @@ function draw() {
   } 
 
    //SCHERMATA 6 
-   else if (schermata === 6) {
+   else if (schermata === 7) {
     fill("#FFFCF2");
     textFont("Stack Sans Headline");
     textStyle(NORMAL);
     textSize(60);
     text("Each jar represents a continent. \nEach marble represents a Country.", width / 2, height / 2-150);
+
+    let altezzaImmagine = height * 0.30; //setto l'altezza massima dell'immagine
+    let proporzione = imgBigliaSingolaGrande.width / imgBigliaSingolaGrande.height; //in questo modo riesco a ridimensionarla, in modo da non distorcerla, stabilendo rapporto tra altezza e larghezza dell'img
+    let larghezzaImmagine = altezzaImmagine * proporzione; //calcolo la larghezza dell'imagine moltiplando l'altezza per le proprzioni, sennò si schiaccerebbe/allungherebbe
+
+    imageMode(CENTER); //in questo modo le coordinate x e y dell'immagine sono quelle centrali
+    image(imgBigliaSingolaGrande, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine); //mette l'immagine in posizione
+    imageMode(CORNER); //rimetto le coordinate nell'angolo, sennò se poi dovessi mettere un'immagine in un'altra schermata parte dal centro
+
+    // disegno dei bottoni
+    fill("#461E4C")
+    stroke("#FFFCF2");
+    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
+    fill("#FFFCF2");
+    textFont("Poppins");
+    textSize(20);
+    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
+
+    fill("#461E4C")
+    stroke("#FFFCF2");
+    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
+    fill("#FFFCF2");
+    textFont("Poppins");
+    textSize(20);
+    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+  } 
+
+  //SCHERMATA 6 (seconda parte)
+   else if (schermata === 8) {
+    fill("#FFFCF2");
+    textFont("Stack Sans Headline");
+    textStyle(NORMAL);
+    textSize(60);
+    text("Each jar represents a continent. \nEach marble represents a Country.", width / 2, height / 2-150);
+
+    let altezzaImmagine = height * 0.30;
+    let proporzione = imgBigliaPallini1.width / imgBigliaPallini1.height;
+    let larghezzaImmagine = altezzaImmagine * proporzione;
+
+
+    imageMode(CENTER);
+    image(imgBigliaPallini1, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine);
+    imageMode(CORNER);
 
     // disegno dei bottoni
     fill("#461E4C")
@@ -219,12 +320,21 @@ function draw() {
   } 
 
    //SCHERMATA 7 
-   else if (schermata === 7) {
+   else if (schermata === 9) {
     fill("#FFFCF2");
     textFont("Stack Sans Headline");
     textStyle(NORMAL);
     textSize(60);
     text("Each jar represents a continent. \nEach marble represents a Country.\nEach dot represents a person in a hundred.", width / 2, height / 2-150);
+
+    let altezzaImmagine = height * 0.30;
+    let proporzione = imgBigliaPallini2.width / imgBigliaPallini2.height;
+    let larghezzaImmagine = altezzaImmagine * proporzione;
+
+    
+    imageMode(CENTER);
+    image(imgBigliaPallini2, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine);
+    imageMode(CORNER);
 
     // disegno dei bottoni
     fill("#461E4C")
@@ -245,7 +355,7 @@ function draw() {
   } 
 
   //SCHERMATA 8 
-   else if (schermata === 8) {
+   else if (schermata === 10) {
     // disegno dei bottoni
     fill("#461E4C")
     stroke("#FFFCF2");
@@ -276,14 +386,14 @@ function mousePressed() {
   }
 
   //dico quello che succede al click del bottone con la freccia in giu nelle prime sette schermate
-  if (schermata < 8) {
+  if (schermata < 10) {
     if (mouseX > frecciaGiuX && mouseX < frecciaGiuX + larghezzaFreccia && mouseY > frecciaGiuY && mouseY < frecciaGiuY + altezzaFreccia) {
       schermata++; //se si clicca all'interno del bottone, si passa alla schermata successiva
     }
   }
 
   //dico quello che succede al click del bottone con discover more nellìultima schermata schermata
-  if (schermata === 8) {
+  if (schermata === 10) {
     if (mouseX > discoverX && mouseX < discoverX + larghezzaDiscover && mouseY > discoverY && mouseY < discoverY + altezzaDiscover) {
       window.location.href = "homepage.html"; //se il click è nel bottone, allora si passa alla homepage
     }
