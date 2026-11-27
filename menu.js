@@ -1,0 +1,1 @@
+//elementi comuni a tutte le pagine
