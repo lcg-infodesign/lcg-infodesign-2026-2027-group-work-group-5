@@ -49,12 +49,13 @@ let paesiContinente = {
 let continente; //continente scelto
 let paesi; //paesi del relativo continente
 
-let paesiConDati = {}; // dizionario per ora vuoto, per verificare quali paesi hanno dati nel CSV
+let paesiConDati = {}; // variabile per ora vuota, per verificare quali paesi hanno dati nel CSV
+let datiBiglie = {}; // variabile per salvare i dati della biglia illustrata di ogni paese
 
-//griglia di pallini
-let diametro = 28;
-let spazioX = 140; //distanze orizzontali e verticali tra ogni pallino
-let spazioY = 100; 
+//dati biglie
+let diametro = 44;
+let spazioX = 145; //distanze orizzontali e verticali tra ogni biglia
+let spazioY = 115; 
 
 let hoveredCountry; //chiamo la variabile vuota del paese su cui va il mouse
 
@@ -69,10 +70,10 @@ async function setup() {
   if (params.continente) {
     continente = params.continente;
   } else {
-    continente = "Africa"
+    continente = "Africa";
   }
 
-  paesi = paesiContinente[continente] //dalla lista con tutti i paesi prende quella scelta
+  paesi = paesiContinente[continente]; //dalla lista con tutti i paesi prende quella scelta
 
   verificaDisponibilitaDati();
 }
@@ -95,9 +96,15 @@ function verificaDisponibilitaDati() {
         haDati = true;
       }
     }
-    paesiConDati[paese] = haDati; //salva il risultato true o false dentro al dizionario
+    paesiConDati[paese] = haDati; //salva il risultato true o false dentro alla variabile
+
+    //se il paese ha dati, calcola e salva i punti della biglia illustrata a partire dalla biglia a 100 pallini
+    if (haDati) {
+      datiBiglie[paese] = calcolaDatiBigliaPaese(myTable, paese); //c'è come parametro myTable perchè calcolaDatiBigliaPaese è una funzione di biglie_overview, quindi ora che è in continente gli serve sapere da dove prendere i dati, paese serve invece a dire che paese deve prendere
+    }
   }
 }
+
 
 function draw() {
   background("#461E4C");
@@ -111,18 +118,34 @@ function draw() {
   text("Paesi considerati: " + paesi.length, 180, 115);
 
  
-  //coordinate pallino
-  let startX = 80; 
-  let startY = 200;
-  let x = startX;
-  let y = startY;
-  let xMax = width - 120;
+  //coordinate biglia e contenitore rettangolare semplice (bozza senza barattolo)
+  let boxW = 260;
+  let boxH = 520;
+  let boxX = (width - boxW) / 2;
+  let boxY = 150;
+  let passoX = diametro + 2;
+  let passoY = diametro * 0.86;
+  let cols = max(1, floor((boxW - diametro) / passoX) + 1);
+  let startX = boxX + (boxW - (cols - 1) * passoX) / 2;
+  let bottomY = boxY + boxH - diametro / 2 - 6;
+
+  noFill();
+  stroke("#FFFCF2");
+  rect(boxX, boxY, boxW, boxH);
 
   hoveredCountry = null; //permette di azzerare l'hovered
+  let hoveredLabel = null;
 
   for (let i = 0; i < paesi.length; i++) { //la i corrisponde a ogni nazione
     let paese = paesi[i]; //il paese è ogni elemento dell'array
     let haDati = paesiConDati[paese]; // legge dal dizionario se quel paese ha i dati nel CSV (true o false)
+
+    let rigaDalBasso = floor(i / cols); //impila partendo dal basso del rettangolo
+    let colIdx = i % cols;
+    let sfalsamento = (rigaDalBasso % 2 === 1) ? passoX * 0.5 : 0; //sfalsamento leggero a nido d'ape
+    let x = startX + colIdx * passoX + sfalsamento;
+    if (x > boxX + boxW - diametro / 2) x -= passoX;
+    let y = bottomY - rigaDalBasso * passoY;
 
     let d = dist(mouseX, mouseY, x, y); //d è la distanza tra le coordinate del mouse e le coordinate di ogni pallino
     let isHovered = (d < diametro / 2); //partendo dal centro, se d. è minore del raggio vuol dire che sono dentro al pallino
@@ -131,33 +154,33 @@ function draw() {
       hoveredCountry = paese; //allora la variabile che prima era vuota, diventa uguale al paese
     } 
 
-    if (haDati) {
-      stroke("#FFFCF2");
-      strokeWeight(2);
-      fill("#FFFCF2"); 
+    if (haDati && datiBiglie[paese]) {
+    disegnaBigliaIllustrata(datiBiglie[paese], x, y, diametro, {
+    coloreSfondo: coloreSfondoDaPercentuale(datiBiglie[paese].pct18), //.pct18 è una proprietà di datiBiglie creata in biglie_overview, cioè la percentuale relativa ai 18 anni per quel paese
+    coloreFascia: "#EF8D77",
+    coloreEsterno: "#461E4C"
+    });
     } else {
-      noStroke();
-      fill(120); // pallino grigio non cliccabile
+    noStroke();
+    fill(120); // pallino grigio non cliccabile
+    circle(x, y, diametro);
     }
 
-    circle(x, y, diametro);
+    if (isHovered) {
+      hoveredLabel = { paese: paese, x: x, y: y, haDati: haDati }; //se non ci fosse il -8, la scritta sarebbe attaccata al bordo superiore del pallino, cioè y-raggio
+    }
+  }
 
+  if (hoveredLabel) {
     noStroke();
-    if (haDati) {
+    if (hoveredLabel.haDati) {
       fill("#FFFCF2"); // testo panna paese
     } else {
       fill("#8C7393"); // testo viola chiaro paese senza dati
     }
-
     textSize(12);
     textAlign(CENTER, BOTTOM);
-    text(paese, x, y - diametro / 2-8); //se non ci fosse il -8, la scritta sarebbe attaccata al bordo superiore del pallino, cioè y-raggio
-
-    x += spazioX; //ogni volta la x aumenta di spazio x
-    if (x > xMax) { //se x diventa maggiore di x max, 
-      x = startX; //x torna allo start
-      y += spazioY; //e scende di spazio Y
-    }
+    text(hoveredLabel.paese, hoveredLabel.x, hoveredLabel.y - diametro / 2 - 8);
   }
 }
 
@@ -174,5 +197,3 @@ function mousePressed() {
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }//rende la pagina responsive
-
-
