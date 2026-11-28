@@ -141,22 +141,17 @@ function disegnaStratoCurva(fascia, diametro, scala, colore, scalaSegno) {
   fill(colore);
   noStroke();
 
-  // se il numero di pallini colorati è minore o uguale a 4, disegna piccoli segni allineati all'onda invece di una fascia
+  //se sono pochi pallini, li lascio pallini e non fascia, che però comunque seguendo l'onda
   if (fascia.nColorati <= 4) {
-    let raggio = diametro / 2; //il segno ha il raggio uguale al diametro della biglia disegnata sullo schermo fratto 2
-    for (let k = 0; k < fascia.nColorati; k++) {
-      let t = fascia.nColorati === 1 ? 0 : map(k, 0, fascia.nColorati - 1, -0.42, 0.42); // ? è una domanda, chiede se c'è solo un pallino colorato --> se si, allora t = 0, se no allora t vale quello che calola map
-      //map prende K e lo riproporziona da un range 0<->fascia.ncolorati-1, a un range -0.42<->0.42 --> 0.42 è una percentuale del raggio per far stare questi piccoli segni che non sono fasce non schiacciati contro il bordo del cerchio
-      let xPos = t * raggio; 
-      let normX = map(xPos, -raggio, raggio, -PI, PI); //posiziona il segno sull'onda
-      let yPos = sin(normX) * (diametro * 0.11); //
-      let angolo = atan(cos(normX) * (diametro * 0.11) * (PI / raggio));
+    let raggio = diametro / 2;
+    let raggioPallino = diametro * 0.045 * scalaSegno; //con scala segno la fascia secondaria è leggermente più piccola
+    let passo = diametro * 0.11 * scalaSegno; //distanza orrizzontale tra centro del pallino e quello dopo
+    let inizioX = -((fascia.nColorati - 1) * passo) / 2; //crea la x di partenza così il gruppetto di pallini è centrato
 
-      push();
-      translate(xPos, yPos);
-      rotate(angolo);
-      ellipse(0, 0, diametro * 0.14 * scalaSegno, diametro * 0.11 * scalaSegno);
-      pop();
+    for (let k = 0; k < fascia.nColorati; k++) {
+      let x = inizioX + k * passo; //trovo la posizione x del pallino k-esimo (ognuno dei pallini) e mi sposto avanti di passo a ogni giro
+      let y = sin(map(x, -raggio, raggio, -PI, PI)) * (diametro * 0.11); //gli dico che deve stare nella curva
+      circle(x, y, raggioPallino * 2);
     }
     return;
   }
@@ -175,38 +170,33 @@ function disegnaStratoCurva(fascia, diametro, scala, colore, scalaSegno) {
   }
 }
 
-//disgena la biglia 
-function disegnaBigliaIllustrata(dati, cx, cy, diametro, opzione) { 
-  if (!dati) return; //se dati è vuoto o non esiste, con return esce subito e non fa niente
-  opzione = opzione || {}; 
+// disegna la biglia
+function disegnaBigliaIllustrata(dati, cx, cy, diametro, coloreSfondo, coloreFascia, coloreUnder15, coloreBordo) {
+  if (!dati) return; //se dati non esiste esce subito
 
-  let coloreSfondo = opzione.coloreSfondo || dati.coloreSfondo;
-  let coloreFascia = opzione.coloreFascia || "#EF8D77";
-  let coloreUnder15 = opzione.coloreUnder15 || "#F3B89C";
-  let coloreBordo = opzione.coloreBordo || null;
+  // se coloreSfondo non è una stringa/colore valido (es. se viene passato un oggetto o undefined), usa dati.coloreSfondo
+  let sfondo = (typeof coloreSfondo === "string") ? coloreSfondo : dati.coloreSfondo;
+  let fascia = (typeof coloreFascia === "string") ? coloreFascia : "#EF8D77";
+  let under15 = (typeof coloreUnder15 === "string") ? coloreUnder15 : "#F3B89C";
   let scala = diametro / (dati.R * 2);
 
   push();
-  translate(cx, cy);
+  translate(cx, cy); //sposta da 0,0 a cx, cy
 
-  if (typeof clip === "function") {
-    clip(() => circle(0, 0, diametro));
+  if (typeof clip === "function") { //controlla se esiste la funzione clip su p5
+    clip(() => circle(0, 0, diametro)); //funziona come maschera , tutto quello ce fuori viene tagliato (così non si vede il resto dele striscia che esce)
   }
 
+  //cerchio di base
   noStroke();
-  fill(coloreSfondo);
+  fill(sfondo);
   circle(0, 0, diametro);
 
-  disegnaStratoCurva(dati.fascia18, diametro, scala, coloreFascia, 1);
-  disegnaStratoCurva(dati.fascia15, diametro, scala, coloreUnder15, 0.72);
+  //fasce colorate
+  disegnaStratoCurva(dati.fascia18, diametro, scala, fascia, 1); 
+  disegnaStratoCurva(dati.fascia15, diametro, scala, under15, 0.72);
 
-  if (coloreBordo) {
-    noFill();
-    stroke(coloreBordo);
-    strokeWeight(2);
-    circle(0, 0, diametro);
-  }
+
 
   pop();
 }
-
