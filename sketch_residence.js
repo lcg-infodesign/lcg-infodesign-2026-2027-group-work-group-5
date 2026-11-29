@@ -160,13 +160,12 @@ for (let riga = 0; riga < colonne; riga++) { //faccio un for dentro un for = cic
 
   //curva di quanti pallini colorare su 100
   let palliniColorati = round(percentuale);
-  let raggioCurva = (colonne * spacing)/2;
 
   for (let i = 0; i < pallini100.length; i++) {
     let p = pallini100[i]; // scegliamo un solo pallino tra i 100 usando l'indice i
 
     // creiamo l'onda centrale basata sul seno della coordinata x
-    let normalX = map(p.x, centerX - raggioCurva, centerX + raggioCerchio, -PI, PI); //map converte la coordinata x del singolo pallino(p) in un valore compreso tra meno pigreco e pigreco
+    let normalX = map(p.x, centerX - raggioCerchio, centerX + raggioCerchio, -PI, PI); //map converte la coordinata x del singolo pallino(p) in un valore compreso tra meno pigreco e pigreco
     // serve mettere anche centerX-raggioCerchio, ... perche voglio che i pallini colorati a curva stiano compresi tra i deu bordi più estremi a destra e sinistra del cerchio  
     let curvaY = centerY + sin(normalX) * 60 * scala; // 60*scala dà l'altezza della curva
  
@@ -190,7 +189,7 @@ for (let riga = 0; riga < colonne; riga++) { //faccio un for dentro un for = cic
 
     // Se il pallino fa parte delle sotto i 15, si sovrappone con il colore dedicato
     if (p.isColorato) {
-      fill("#CCB06E");
+      fill(colore);
       noStroke();
     } else {
       fill("#583A61");
@@ -226,6 +225,7 @@ function disegnoTarghette(scala){
   targhetta(80 * scala, yTarghette, scala);
   targhetta(410 * scala, yTarghette, scala);
   targhetta(740 * scala, yTarghette, scala);
+  targhetta(width -660 * scala, yTarghette, scala);
   targhetta(width -330 * scala, yTarghette, scala);
   //testi delle targhette
   fill("#FFFCF2");
@@ -236,7 +236,7 @@ function disegnoTarghette(scala){
   text("Level of Education", 205 * scala, yTesto);
   text("Residence", 535 * scala, yTesto);
   text("Level of Wealth", 865 * scala, yTesto);
-  text("Back to single view", width - 865 * scala, yTesto);
+  text("Back to single view", width - 535 * scala, yTesto);
   text("View the Overview", width - 205 * scala, yTesto);
 
   pop();
@@ -256,24 +256,6 @@ function targhetta (x, y, scala){
 function mousePressed(){
   let scala = min(width/1920, height/1080);
 
-  //mousePressed per bottone ragazze - ragazzi
-  let sx1 = 80 * scala;
-  let sx2 = 540 * scala;
-  let sy1 = 470 * scala;
-  let sy2 = 539 * scala;
-  let centroSwitch = 310 * scala;
-
-  let dentroSwitchX = mouseX >= sx1 && mouseX <= sx2;
-  let dentroSwitchY = mouseY >= sy1 && mouseY <= sy2;
-
-  if (dentroSwitchX && dentroSwitchY){
-    if(mouseX < centroSwitch){
-      vista = "girls";
-    }else {
-      vista = "boys";
-    }
-  }
-
   //click sulle targhette in basso
   let yTarghetteSopra = height - 77 * scala;
   let yTarghetteSotto = yTarghetteSopra + 50 * scala;
@@ -291,6 +273,10 @@ function mousePressed(){
   let weaX2 = 990 * scala;
   let dentroWeaX = mouseX >= weaX1 && mouseX <= weaX2;
 
+  let backX1 = width - 660 * scala;
+  let backX2 = width - 410 * scala;
+  let dentroBack = mouseX >= backX1 && mouseX <= backX2;
+
   let ovX1 = width - 330 * scala;
   let ovX2 = width - 80 * scala;
   let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
@@ -306,6 +292,10 @@ function mousePressed(){
 
   if(dentroWeaX && dentroTargY){
     window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry);
+  }
+
+  if(dentroBack && dentroTargY){
+    window.location.href = "paese.html?country=" + encodeURIComponent(selectedCountry);
   }
 
   if(dentroOvX && dentroTargY){
