@@ -1,11 +1,20 @@
-let larghezzaBarattolo = 260; //dimensioni barattolo
-let altezzaBarattolo = 520;
-let diametro = 44; //diametro di ogni biglia
+let larghezzaBarattolo = 220; //dimensioni barattolo 
+let altezzaBarattolo = 400;
+let diametro = 36; //diametro di ogni biglia
 
 let xAfrica, xAmerica, xAsia, xEuropa, xOceania; //variabili per la posizione su x di ogni barattolo di ogni continente
 let yBarattoli; //la variabile y è unica perchè i barattoli sono tutti alla stessa altezza
 
 let filtroAttivo = "tutte"; //così di base parte in modo che siano tutti visibili
+// colori biglie in corrispondenza alla fascia di età
+let coloreRagazze18 = "#EF8D77";
+let coloreRagazze15 = "#EEB9A0";
+let coloreRagazzi18 = "#F6D48B";
+
+let yRipiano; //altezza del ripiano
+let coloreMobile = "#7D6680"; //colore del frontale del mobile
+let spessoreRipiano = 16; //spessore del piano d'appoggio
+let altezzaMobile = 80; //altezza del frontale sotto il ripiano
 
 let myTable;
 let paesiContinente = {
@@ -62,8 +71,11 @@ function posizioniBarattoli() { //la funzione calcola dove mettere i barattoli n
   //e poi diviso per due per trovare il centro
   let posX = (windowWidth - (5 * spaziaturaOrizzontale)) / 2;
 
-  //posizione barattoli
-  yBarattoli = max(195, (windowHeight - altezzaBarattolo) / 2 + 55);
+  //posizione ripiano che parte sempre dal fondo della finestra
+  yRipiano = windowHeight - altezzaMobile - spessoreRipiano;
+
+  //posizione barattoli dipendente dal ripiano
+  yBarattoli = yRipiano + 10 - altezzaBarattolo; 
 
   //scrivo la posizione di ogni continente -- ogni volta che vado avanti col continente, passo nel barattolo (nello spazio) successivo
   xAfrica = posX + 0 * spaziaturaOrizzontale;
@@ -174,6 +186,153 @@ function disegnaBiglieNelBarattolo(nomeContinente, xBox, yBox) {
   }
 }
 
+//disegno ripiano
+function disegnaRipiano() {
+  //frontale ripiano
+  noStroke();
+  fill(coloreMobile);
+  rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio 
+
+  //piano d'appoggio
+  fill(200, 180, 205, 170);
+  rect(0, yRipiano, width, spessoreRipiano);
+
+  //ombra sotto il ripiano
+  fill(70, 30, 76, 90);
+  rect(0, yRipiano + spessoreRipiano, width, 4);
+}
+
+
+///disegno la targhetta dorata con il nome del continente, centrata sotto il barattolo
+function disegnaTarghetta(nome, xCentro) {
+  let w = 120; //larghezza targhetta
+  let h = 46; //altezza targhetta
+  let xT = xCentro - w / 2; //angolo in alto a sinistra della targhetta
+  let yT = yRipiano + spessoreRipiano + (altezzaMobile - h) / 2; //centrata verticalmente 
+  let raggioAngolo = 9; //quanto sono scavati gli angoli
+
+  let oroTarga = "#D6AE58";
+
+  noStroke();
+
+  //linguette sopra e sotto 
+  fill(oroTarga);
+  ellipse(xCentro, yT, 36, 16);
+  ellipse(xCentro, yT + h, 36, 16);
+  fill(oroTarga);
+  ellipse(xCentro, yT + 1, 28, 10);
+  ellipse(xCentro, yT + h - 1, 28, 10);
+
+  //targhetta
+  fill(oroTarga);
+  formaTarghetta(xT, yT, w, h, raggioAngolo);
+  fill(oroTarga);
+  formaTarghetta(xT + 3, yT + 3, w - 6, h - 6, raggioAngolo);
+
+  //viti ai lati
+  disegnaVite(xT + 10, yT + h / 2);
+  disegnaVite(xT + w - 10, yT + h / 2);
+
+  //nome del continente
+  noStroke();
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  textSize(16);
+  fill("#FFFCF2");
+  text(nome, xCentro, yT + h / 2);
+}
+
+//forma della targhetta precisa 
+function formaTarghetta(x, y, w, h, r) {
+  
+  let angoli = [ //disegno cerchi per fare angoli scavati 
+    [x, y, 90],         //in alto a sinistra
+    [x + w, y, 180],    //in alto a destra
+    [x + w, y + h, 270],//in basso a destra
+    [x, y + h, 360]     //in basso a sinistra
+  ];
+
+  beginShape();
+  for (let i = 0; i < angoli.length; i++) { //scorro i quattro angoli
+    let cx = angoli[i][0]; //centro arco
+    let cy = angoli[i][1];
+    let partenza = angoli[i][2];
+
+    for (let t = 0; t <= 90; t += 10) { //disegno l'arco 
+      let a = radians(partenza - t);
+      vertex(cx + cos(a) * r, cy + sin(a) * r); //disegno l'arco con il coseno e il seno
+    }
+  }
+  endShape(CLOSE);
+}
+
+//vite della targhetta
+function disegnaVite(x, y) {
+  
+  //testa vite
+  fill("#DCD6C8");
+  strokeWeight(1);
+  circle(x, y, 7);
+
+  //linea vite
+  line(x - 2, y + 2, x + 2, y - 2);
+  noStroke();
+}
+
+//legenda
+function disegnaLegenda() {
+  let larghezzaLegenda = 130;
+  let altezzaLegenda = 112;
+  let margine = max(40, xAfrica); 
+  let xL = width - margine - larghezzaLegenda; 
+  let yL = 80;
+
+  //riquadro di sfondo trasparente
+  noStroke();
+  fill(255, 252, 242, 35);
+  rect(xL, yL, larghezzaLegenda, altezzaLegenda, 14);
+
+  //titolo
+  fill("#FFFCF2");
+  textAlign(LEFT, TOP);
+  textStyle(NORMAL);
+  textSize(12);
+  text("Marble drawing:", xL + 14, yL + 12);
+
+  let voci = ["Girls under 18", "Girls under 15", "Boys under 18"]; // colori corrispondenti alle fasce di età
+  let colori = [coloreRagazze18, coloreRagazze15, coloreRagazzi18];
+
+  for (let i = 0; i < voci.length; i++) { //scorro le tre voci della legenda
+    let yVoce = yL + 44 + i * 24; // ogni voce 24px in basso alla precedente
+    
+    //disegno cerchio con linea ondulata del colore corrispondente
+    disegnaSimboloLegenda(xL + 24, yVoce, colori[i]);
+
+    noStroke();
+    fill("#FFFCF2");
+    textAlign(LEFT, CENTER);
+    textSize(11);
+    text(voci[i], xL + 40, yVoce);
+  }
+}
+
+//piccolo cerchio con dentro la linea ondulata del colore corrispondente
+function disegnaSimboloLegenda(x, y, colore) {
+  stroke(255, 252, 242, 120);
+  strokeWeight(1);
+  fill(255, 252, 242, 40);
+  circle(x, y, 20);
+
+  noFill();
+  stroke(colore);
+  strokeWeight(2);
+  beginShape();
+  for (let t = -7; t <= 7; t++) { //la linea ondulata la faccio con il seno
+    vertex(x + t, y + sin(t * 0.6) * 3);
+  }
+  endShape();
+}
+
 function draw() {
   background("#461E4C");
 
@@ -239,6 +398,11 @@ function draw() {
   fill("#FFFCF2");
   circle(xPallino, yBarra + 15, 20);
 
+  //legenda a destra
+  disegnaLegenda();
+
+  //ripiano
+  disegnaRipiano();
   
   //barattolo Africa
   fill("#FFFCF2");
@@ -274,6 +438,14 @@ function draw() {
   strokeWeight(2);
   rect(xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   disegnaBiglieNelBarattolo("Oceania", xOceania, yBarattoli);
+
+
+  //targhette con i nomi dei continenti, centrate sotto ogni barattolo
+  disegnaTarghetta("Africa", xAfrica + larghezzaBarattolo / 2);
+  disegnaTarghetta("Americas", xAmerica + larghezzaBarattolo / 2);
+  disegnaTarghetta("Asia", xAsia + larghezzaBarattolo / 2);
+  disegnaTarghetta("Europe", xEuropa + larghezzaBarattolo / 2);
+  disegnaTarghetta("Oceania", xOceania + larghezzaBarattolo / 2);
 
 }
 
