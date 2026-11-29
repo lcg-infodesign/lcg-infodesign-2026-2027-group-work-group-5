@@ -25,6 +25,7 @@ let imgBigliaPallini2;
 let imgBigliaSingolaGrande;
 let imgBigliaSingola;
 let imgComposizioneBiglie;
+let imgTrePallini;
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -37,6 +38,7 @@ async function setup() {
   imgBigliaSingolaGrande = await loadImage("assets/biglia_singola_grande.png");
   imgBigliaSingola = await loadImage("assets/biglia_singola.png");
   imgComposizioneBiglie = await loadImage("assets/composizione_biglie.png");
+  imgTrePallini = await loadImage ("assets/tre_pallini.png");
 }
 
 function draw() {
@@ -137,7 +139,17 @@ function draw() {
     textFont("Stack Sans Headline");
     textStyle(NORMAL);
     textSize(60);
-    text("We analyzed the latest data \nfor 149 Countries and Territories.\n Each one is a marble.", width / 2, height / 2 - 150);
+    text("We analyzed the latest data \nfor 149 Countries and Territories.\n Each one is a marble.", width / 2, height / 2 - 115);
+
+    let altezzaImmagine = height * 0.10;
+    let proporzione = imgTrePallini.width / imgTrePallini.height;
+    let larghezzaImmagine = altezzaImmagine * proporzione;
+
+    imageMode(CENTER);
+    image(imgTrePallini, width / 2, height * 0.70, larghezzaImmagine, altezzaImmagine);
+    imageMode(CORNER);
+
+    
 
     // disegno dei bottoni
     fill("#461E4C")
@@ -163,7 +175,16 @@ function draw() {
     textFont("Stack Sans Headline");
     textStyle(NORMAL);
     textSize(60);
-    text("Every drawing on the marble is unique,\n as it represents the statistics \nof the Country or Territory.", width / 2, height / 2-150);
+    text("Every drawing on the marble is unique,\n as it represents the statistics \nof the Country or Territory.", width / 2, height / 2-115);
+
+    let altezzaImmagine = height * 0.10;
+    let proporzione = imgBigliaSingola.width / imgBigliaSingola.height;
+    let larghezzaImmagine = altezzaImmagine * proporzione;
+
+    imageMode(CENTER);
+    image(imgBigliaSingola, width / 2, height * 0.70, larghezzaImmagine, altezzaImmagine);
+    imageMode(CORNER);
+
 
     // disegno dei bottoni
     fill("#461E4C")
@@ -186,7 +207,7 @@ function draw() {
 //SCHERMATA 4 (parte due) 
    else if (schermata === 5) {
     
-    let altezzaImmagine = height * 0.65;
+    let altezzaImmagine = height * 0.60;
     let proporzione = imgComposizioneBiglie.width / imgComposizioneBiglie.height;
     let larghezzaImmagine = altezzaImmagine * proporzione;
 
@@ -259,11 +280,11 @@ function draw() {
     text("Each jar represents a continent. \nEach marble represents a Country.", width / 2, height / 2-150);
 
     let altezzaImmagine = height * 0.30; //setto l'altezza massima dell'immagine
-    let proporzione = imgBigliaSingolaGrande.width / imgBigliaSingolaGrande.height; //in questo modo riesco a ridimensionarla, in modo da non distorcerla, stabilendo rapporto tra altezza e larghezza dell'img
+    let proporzione = imgBigliaSingola.width / imgBigliaSingola.height; //in questo modo riesco a ridimensionarla, in modo da non distorcerla, stabilendo rapporto tra altezza e larghezza dell'img
     let larghezzaImmagine = altezzaImmagine * proporzione; //calcolo la larghezza dell'imagine moltiplando l'altezza per le proprzioni, sennò si schiaccerebbe/allungherebbe
 
     imageMode(CENTER); //in questo modo le coordinate x e y dell'immagine sono quelle centrali
-    image(imgBigliaSingolaGrande, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine); //mette l'immagine in posizione
+    image(imgBigliaSingola, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine); //mette l'immagine in posizione
     imageMode(CORNER); //rimetto le coordinate nell'angolo, sennò se poi dovessi mettere un'immagine in un'altra schermata parte dal centro
 
     // disegno dei bottoni

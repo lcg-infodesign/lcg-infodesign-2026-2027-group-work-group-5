@@ -1,31 +1,71 @@
-let larghezzaBarattolo = 260; //larghezza barattolo
-let altezzaBarattolo = 520; //altezza 
+let larghezzaBarattolo = 260; //dimensioni barattolo
+let altezzaBarattolo = 520;
+let diametro = 44; //diametro di ogni biglia
 
 let xAfrica, xAmerica, xAsia, xEuropa, xOceania; //variabili per la posizione su x di ogni barattolo di ogni continente
 let yBarattoli; //la variabile y è unica perchè i barattoli sono tutti alla stessa altezza
 
-let imgAfrica, imgAmerica, imgAsia, imgEuropa, imgOceania; //variabili per salvare le immagini dei barattoli
+let filtroAttivo = "tutte"; //così di base parte in modo che siano tutti visibili
 
-async function setup() {
-  createCanvas(windowWidth, windowHeight); 
-  textFont("Stack Sans Headline");
-  textSize(18); 
+let myTable;
+let paesiContinente = {
+  Africa: ['Algeria', 'Angola', 'Benin', 'Burkina Faso', 'Burundi', 'Cabo Verde',
+  'Cameroon', 'Central African Republic', 'Chad', 'Comoros', 'Congo',
+  "Côte d'Ivoire", 'Democratic Republic of the Congo', 'Djibouti', 'Egypt',
+  'Equatorial Guinea', 'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia',
+  'Ghana', 'Guinea', 'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya',
+  'Madagascar', 'Malawi', 'Mali', 'Mauritania', 'Morocco', 'Mozambique',
+  'Namibia', 'Niger', 'Nigeria', 'Rwanda', 'Sao Tome and Principe', 'Senegal',
+  'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan',
+  'United Republic of Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'],
 
-  //carica le immagini dei barattoli dallassets
-  imgAfrica = await loadImage("assets/barattolo_africa.png");
-  imgAmerica = await loadImage("assets/barattolo_america.png");
-  imgAsia = await loadImage("assets/barattolo_asia.png");
-  imgEuropa = await loadImage("assets/barattolo_europa.png");
-  imgOceania = await loadImage("assets/barattolo_oceania.png");
+  America: ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize',
+  'Bolivia (Plurinational State of)', 'Brazil', 'Canada', 'Chile', 'Colombia',
+  'Costa Rica', 'Cuba', 'Dominica', 'Dominican Republic', 'Ecuador',
+  'El Salvador', 'Grenada', 'Guatemala', 'Guyana', 'Haiti', 'Honduras',
+  'Jamaica', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay', 'Peru',
+  'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines',
+  'Suriname', 'Trinidad and Tobago', 'Turks and Caicos Islands',
+  'United States', 'Uruguay', 'Venezuela (Bolivarian Republic of)'],
 
-  let spaziaturaOrizzontale = larghezzaBarattolo + 30; //spazio occupato da un barattolo più la distanza dal successivo
+  Asia: ['Afghanistan', 'Armenia', 'Azerbaijan', 'Bangladesh', 'Bhutan', 'Cambodia',
+  'China', "Democratic People's Republic of Korea", 'Georgia', 'India',
+  'Indonesia', 'Iran (Islamic Republic of)', 'Iraq', 'Israel', 'Jordan',
+  'Kazakhstan', 'Kyrgyzstan', "Lao People's Democratic Republic", 'Lebanon',
+  'Malaysia', 'Maldives', 'Mongolia', 'Myanmar', 'Nepal', 'Oman',
+  'Pakistan', 'Philippines', 'Qatar', 'Saudi Arabia', 'Singapore',
+  'Sri Lanka', 'State of Palestine', 'Syrian Arab Republic', 'Tajikistan',
+  'Thailand', 'Timor-Leste', 'Turkmenistan', 'Türkiye', 'Uzbekistan',
+  'Viet Nam', 'Yemen'],
+
+  Europa: ['Albania', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina',
+  'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark', 'Estonia',
+  'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Iceland',
+  'Ireland', 'Italy', 'Kosovo (UNSCR 1244)', 'Latvia', 'Lithuania',
+  'Luxembourg', 'Malta', 'Montenegro', 'Netherlands', 'North Macedonia',
+  'Norway', 'Poland', 'Portugal', 'Republic of Moldova', 'Romania',
+  'Russian Federation', 'Serbia', 'Slovakia', 'Slovenia', 'Spain',
+  'Sweden', 'Switzerland', 'Ukraine', 'United Kingdom'],
+
+  Oceania: ['Australia', 'Fiji', 'Kiribati', 'Marshall Islands', 'Micronesia (Federated States of)',
+  'Nauru', 'New Zealand', 'Palau', 'Papua New Guinea', 'Samoa',
+  'Solomon Islands', 'Tonga', 'Tuvalu', 'Vanuatu']
+};
+
+let paesiConDati = {}; //oggetto per i paesi che hanno dati
+let datiBiglie = {}; //se l'oggetto ha dati, qui salvo i dati che interessano per disegnare la biglia
+
+function posizioniBarattoli() { //la funzione calcola dove mettere i barattoli nella finestra
+  let spaziaturaOrizzontale = larghezzaBarattolo + 30;
 
   //rendo che posX sarà il centro, ed è dato dallo spazio occupato dai barattoli, fatto dai barattoli stessi e dalla spaziatura, tutto questo sottratto alla schermata
   //e poi diviso per due per trovare il centro
   let posX = (windowWidth - (5 * spaziaturaOrizzontale)) / 2;
-  yBarattoli = max(40, (windowHeight - altezzaBarattolo) / 2); //centra i barattoli in verticale tenendo almeno 40px dall'alto
 
-  //scrivo la posizione di ogni continente eogni volta che vado avanti col continente, passo nel barattolo dopo
+  //posizione barattoli
+  yBarattoli = max(195, (windowHeight - altezzaBarattolo) / 2 + 55);
+
+  //scrivo la posizione di ogni continente -- ogni volta che vado avanti col continente, passo nel barattolo (nello spazio) successivo
   xAfrica = posX + 0 * spaziaturaOrizzontale;
   xAmerica = posX + 1 * spaziaturaOrizzontale;
   xAsia = posX + 2 * spaziaturaOrizzontale;
@@ -33,34 +73,242 @@ async function setup() {
   xOceania = posX + 4 * spaziaturaOrizzontale;
 }
 
+async function setup() {
+  createCanvas(windowWidth, windowHeight);
+  textFont("Stack Sans Headline");
+  textSize(18);
+
+  myTable = await loadTable("assets/child_marriage.csv", ",", "header");
+  preparaDatiContinenti();
+  posizioniBarattoli();
+}
+
+function preparaDatiContinenti() {
+  let nomi = Object.keys(paesiContinente); //con object.keys prendo l'elenco dei nomi dei continenti
+  for (let c = 0; c < nomi.length; c++) { //scorre un continente alla volta
+    let lista = paesiContinente[nomi[c]]; //prendo l'array dei paesi all'interno del continente
+    for (let i = 0; i < lista.length; i++) { //scorro ogni paese all'interno del continente
+      let paese = lista[i];
+      let haDati = false;
+
+      for (let r = 0; r < myTable.getRowCount(); r++) {
+        let areaVal = myTable.getString(r, "area");
+        let measureVal = myTable.getString(r, "measure");
+        let disaggregationVal = myTable.getString(r, "disaggregation");
+        let valNumero = parseFloat(myTable.getString(r, "value"));
+
+        if (areaVal === paese && measureVal === "Percent" && disaggregationVal === "Total" && Number.isFinite(valNumero)) {
+          haDati = true;
+        }
+      }
+
+      paesiConDati[paese] = haDati; //capisco se il paese ha dati
+      if (haDati) {
+        datiBiglie[paese] = calcolaDatiBigliaPaese(myTable, paese); //se ha dati, calcolo i parametri della biglia e li salva
+      }
+    }
+  }
+}
+
+//funzione che riceve il nome di un paese
+function bigliaCorrispondeAlFiltro(paese) {
+  if (filtroAttivo === "tutte") return true; //se il filtro èche viene scelto è di vedere tutte le percentuali, allora nessuna viene spenta
+
+  let haDati = paesiConDati[paese] && datiBiglie[paese] && Number.isFinite(datiBiglie[paese].pct18); //se per quel certo paese ci sono dati, c'è una biglia, e se la percentuale è un numero valido
+
+  if (filtroAttivo === "No Data") { //se invece il filtro scelto è delle biglie senza dati, 
+    return !haDati; //allora questa cosa è true solo se il paese NON HA dati
+  }
+  if (!haDati) return false; //se invece il filtro attivato è diverso da "no data", e il paese non ha dati, allora verrà spenta, perchè è falso
+
+  let pct = datiBiglie[paese].pct18; //dico che la percentuale è la percentuale relativa a maggiore di 18 di quel paese
+  if (filtroAttivo === "0-25%") return pct >= 0 && pct <= 25;
+  if (filtroAttivo === "26-50%") return pct > 25 && pct <= 50;
+  if (filtroAttivo === "50+%") return pct > 50;
+
+  return true; //se tutte queste condizione sono giuste, quindi che quel paese ha una percentuale in quell'intervallo, allora è true
+}
+
+function disegnaBiglieNelBarattolo(nomeContinente, xBox, yBox) {
+  let listaPaesi = paesiContinente[nomeContinente]; //prendo la lista dei paesi di quel continente
+  let passoX = diametro + 2; //dico quanto sono vicine le biglie in orizzontale
+  let passoY = diametro * 0.86; //dico quanto sono vicine le biglie in verticale
+  let cols = max(1, floor((larghezzaBarattolo - diametro) / passoX) + 1); //con cols calcolo quante biglie stanno in una riga
+  let startX = xBox + (larghezzaBarattolo - (cols - 1) * passoX) / 2; //così centro la griglia di biglie nel barattolo
+  let bottomY = yBox + altezzaBarattolo - diametro / 2 - 6; //parto dal basso
+
+  for (let i = 0; i < listaPaesi.length; i++) { //scorro ogni paese del barattolo
+    let paese = listaPaesi[i]; //dico a che piano sta la biglia
+    let rigaDalBasso = floor(i / cols); //dico quale colonna
+    let colIdx = i % cols;
+    let sfalsamento = (rigaDalBasso % 2 === 1) ? passoX * 0.5 : 0;
+    let bx = startX + colIdx * passoX + sfalsamento;
+    if (bx > xBox + larghezzaBarattolo - diametro / 2) bx -= passoX;
+    let by = bottomY - rigaDalBasso * passoY;
+
+    if (by - diametro / 2 < yBox + 28) break; //così la biglia non rischia di sovrapporsi al nome del paese
+
+    if (paesiConDati[paese] && datiBiglie[paese]) { //se il paese ha dati, allora disegna la biglia illustrata come c'è su biglieoverview
+      disegnaBigliaIllustrata(
+        datiBiglie[paese],
+        bx,
+        by,
+        diametro,
+        coloreSfondoDaPercentuale(datiBiglie[paese].pct18),
+        "#EF8D77",
+        "#EEB9A0",
+        "#461E4C"
+      );
+    } else {
+      noStroke();
+      fill(120); // pallino grigio non cliccabile
+      circle(bx, by, diametro); //sennò cerchio grigio
+    }
+
+    //se c'è un filtro attivo e questa biglia NON fa parte della fascia scelta,si spegne
+    if (!bigliaCorrispondeAlFiltro(paese)) {
+      noStroke();
+      fill(255, 252, 242, 165); 
+      circle(bx, by, diametro + 1); //disegno un cerchio sopra la biglia con le stesse coordinate in modo che la renda spenta
+    }
+  }
+}
+
 function draw() {
-  background("#461E4C"); 
+  background("#461E4C");
 
-  //barattoloafrics
-  image(imgAfrica, xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
-  fill("#FFFCF2");
+
+  let titoloX = xAfrica; //coordinata x del titolo (allineata al baratotlo)
+
   noStroke();
-  textAlign(CENTER, TOP);
-  text("Africa", xAfrica + larghezzaBarattolo / 2, yBarattoli - 28);
+  fill("#F6D48B");
+  textAlign(LEFT, TOP);
+  textStyle(BOLD);
+  textSize(44);
+  text("The truth is...", titoloX, 22);
 
-  //barattolo america
-  image(imgAmerica, xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
-  text("America", xAmerica + larghezzaBarattolo / 2, yBarattoli - 28);
+  fill("#FFFCF2");
+  textSize(18);
+  text("Child marriages rate:", titoloX, 80);
 
-  //barattolo asia
-  image(imgAsia, xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
-  text("Asia", xAsia + larghezzaBarattolo / 2, yBarattoli - 28);
+  let yFasce = 110;
+  let yBarra = 138;
 
-  //barattolo europa
-  image(imgEuropa, xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
-  text("Europa", xEuropa + larghezzaBarattolo / 2, yBarattoli - 28);
+  //etichette
+  textSize(16);
+  fill(filtroAttivo === "0-25%" ? "#F6D48B" : "#FFFCF2"); //se il filtro attivo è tra 0 e 25, allora il color panna diventa giallino
+  text("0-25%", titoloX + 105, yFasce);
 
-  //barattolo oceania
-  image(imgOceania, xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
-  text("Oceania", xOceania + larghezzaBarattolo / 2, yBarattoli - 28);
+  fill(filtroAttivo === "26-50%" ? "#F6D48B" : "#FFFCF2");
+  text("26-50%", titoloX + 265, yFasce);
+
+  fill(filtroAttivo === "50+%" ? "#F6D48B" : "#FFFCF2");
+  text("50+%", titoloX + 435, yFasce);
+
+  fill(filtroAttivo === "No Data" ? "#F6D48B" : "#FFFCF2");
+  text("No Data", titoloX + 585, yFasce);
+
+  //bottone per vedere tutti i filtri attivi
+  if (filtroAttivo === "tutte") {
+    fill("#FFFCF2");
+    noStroke();
+  } else {
+    noFill();
+    stroke("#FFFCF2");
+    strokeWeight(1.5); //se il bottone è attivato, allora non ha sfondo, se invece è attivato ha sfondo
+  }
+  rect(titoloX, yBarra, 86, 30, 15);
+
+  noStroke();
+  fill(filtroAttivo === "tutte" ? "#461E4C" : "#FFFCF2");
+  textAlign(CENTER, CENTER);
+  textSize(14);
+  text("View All", titoloX + 43, yBarra + 15);
+
+  //barra percentuali
+  noStroke();
+  fill("#7FA38B");
+  rect(titoloX + 102, yBarra + 3, 540, 24, 12);
+
+  //pallino bianco
+  let xPallino = titoloX + 114; //se è tutte le opzioni oppure tra 0 e 25
+  if (filtroAttivo === "26-50%") xPallino = titoloX + 285; //se è nella seconda fascia
+  if (filtroAttivo === "50+%") xPallino = titoloX + 450; //se è nella terza fascia
+  if (filtroAttivo === "No Data") xPallino = titoloX + 605; //se è a no data
+
+  fill("#FFFCF2");
+  circle(xPallino, yBarra + 15, 20);
+
+  
+  //barattolo Africa
+  fill("#FFFCF2");
+  stroke("#FFFCF2");
+  strokeWeight(2);
+  rect(xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
+  disegnaBiglieNelBarattolo("Africa",xAfrica, yBarattoli);
+
+  //barattolo America
+  fill("#FFFCF2");
+  stroke("#FFFCF2");
+  strokeWeight(2);
+  rect(xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
+  disegnaBiglieNelBarattolo("America", xAmerica, yBarattoli);
+
+  //barattolo Asia
+  fill("#FFFCF2");
+  stroke("#FFFCF2");
+  strokeWeight(2);
+  rect(xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
+  disegnaBiglieNelBarattolo("Asia", xAsia, yBarattoli);
+
+  //barattolo Europa
+  fill("#FFFCF2");
+  stroke("#FFFCF2");
+  strokeWeight(2);
+  rect(xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
+  disegnaBiglieNelBarattolo("Europa", xEuropa, yBarattoli);
+
+  //barattolo Oceania
+  fill("#FFFCF2");
+  stroke("#FFFCF2");
+  strokeWeight(2);
+  rect(xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
+  disegnaBiglieNelBarattolo("Oceania", xOceania, yBarattoli);
+
 }
 
 function mousePressed() {
+  let titoloX = xAfrica;
+  let yFasce = 110;
+  let yBarra = 138;
+
+ //se si clicca su vedi tutte
+  if (mouseX > titoloX && mouseX < titoloX + 86 && mouseY > yBarra && mouseY < yBarra + 30) {
+    filtroAttivo = "tutte";
+    return;
+  }
+
+//se si clicca sulle fasce percentuali, sia scirtta 0-25% sia sul tratto della fascia corrispondente
+  if (mouseY > yFasce - 5 && mouseY < yBarra + 32) {
+    if (mouseX > titoloX + 100 && mouseX < titoloX + 250) {
+      filtroAttivo = (filtroAttivo === "0-25%") ? "tutte" : "0-25%";
+      return;
+    }
+    if (mouseX > titoloX + 250 && mouseX < titoloX + 420) {
+      filtroAttivo = (filtroAttivo === "26-50%") ? "tutte" : "26-50%";
+      return;
+    }
+    if (mouseX > titoloX + 420 && mouseX < titoloX + 575) {
+      filtroAttivo = (filtroAttivo === "50+%") ? "tutte" : "50+%";
+      return;
+    }
+    if (mouseX > titoloX + 575 && mouseX < titoloX + 660) {
+      filtroAttivo = (filtroAttivo === "No Data") ? "tutte" : "No Data";
+      return;
+    }
+  }
+
+  //clic sui barattoli per aprire la pagina del continente
   if (mouseX > xAfrica && mouseX < xAfrica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
     window.location.href = "continente.html?continente=Africa";
   }
@@ -82,18 +330,9 @@ function mousePressed() {
 //e contemporaneamente si trova minore del bordo destro (dato dal bordo sinistro + la larghezza del barattolo) 
 //e anche se il mouse y è maggiore del bordo in alto dei barattoli (quindi è dentro al barattolo) 
 //e contemporaneamente è minore del bordo basso (dato dal bordo alto + l'altezza del barattolo), 
-//allora quando clicco mi manda alla pagina del continente corrispondente
+// allora quando clicco mi manda alla finestra Africa.html
 
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight); //aggiorna la dimensione del canvas al ridimensionamento della finestra
-
-  let spaziaturaOrizzontale = larghezzaBarattolo + 30;
-  let posX = (windowWidth - (5 * spaziaturaOrizzontale)) / 2;
-  yBarattoli = max(40, (windowHeight - altezzaBarattolo) / 2);
-
-  xAfrica = posX + 0 * spaziaturaOrizzontale;
-  xAmerica = posX + 1 * spaziaturaOrizzontale;
-  xAsia = posX + 2 * spaziaturaOrizzontale;
-  xEuropa = posX + 3 * spaziaturaOrizzontale;
-  xOceania = posX + 4 * spaziaturaOrizzontale;
-} //rende la pagina responsive e anche i barattoli restano centrati
+  resizeCanvas(windowWidth, windowHeight);
+  posizioniBarattoli();
+} //rende la pagina responsive
