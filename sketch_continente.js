@@ -58,6 +58,15 @@ let spazioX = 145; //distanze orizzontali e verticali tra ogni biglia
 let spazioY = 115; 
 
 let hoveredCountry; //chiamo la variabile vuota del paese su cui va il mouse
+let filtroAttivo="tutte" //faccio si che di base si apra con tutti i filtri selezionati al'inizio
+
+//coordinate bottoni filtro a sinistra
+let filtroX = 140;
+let filtroYInizio = 195;
+let bottoneW = 78;
+let bottoneH = 26;
+let bottoneSpazio = 32;
+
 
 
 async function setup() {
@@ -84,27 +93,146 @@ function verificaDisponibilitaDati() {
     let paese = paesi[i];
     let haDati = false; //per ogni paese parte ipotizzando che non abbia dati
 
+    let pct15=null;
+    let pctMaschi=null; //variabili per ogni paese che partono vuote
+
     for (let r = 0; r < myTable.getRowCount(); r++) {
       let areaVal = myTable.getString(r, "area");
+      if (areaVal !== paese) continue; //così non legge anche gli altri paesi, con continue
+
       let measureVal = myTable.getString(r, "measure");
       let disaggregationVal = myTable.getString(r, "disaggregation");
-      let valStringa = myTable.getString(r, "value");
-      let valNumero = parseFloat(valStringa);
+      let valNumero = parseFloat(myTable.getString(r, "value"));
 
-      //se la riga del CSV corrisponde al paese che stiamo analizzando, se la misura è in percentuale, se si riferisce al totale e se il numero è valido con number.isFinite allora HADATI è true
-      if (areaVal === paese && measureVal === "Percent" && disaggregationVal === "Total" && Number.isFinite(valNumero)) {
-        haDati = true;
-      }
+      if (measureVal ==="Percent"&&Number.isFinite(valNumero)){
+        if(disaggregationVal==="Total") haDati = true;
+        if (disaggregationVal==="Before age 15") pct15 =valNumero;
+        if(disaggregationVal==="Boys") pctMaschi =valNumero;
+      } //controllo che la riga sia una percentuale, che i valori corrispondano con il totale, con le ragazze sopra i 15 e i maschi, e che il numero sia valido
     }
+      
     paesiConDati[paese] = haDati; //salva il risultato true o false dentro alla variabile
 
     //se il paese ha dati, calcola e salva i punti della biglia illustrata a partire dalla biglia a 100 pallini
     if (haDati) {
-      datiBiglie[paese] = calcolaDatiBigliaPaese(myTable, paese); //c'è come parametro myTable perchè calcolaDatiBigliaPaese è una funzione di biglie_overview, quindi ora che è in continente gli serve sapere da dove prendere i dati, paese serve invece a dire che paese deve prendere
-    }
+    let infoBiglia= calcolaDatiBigliaPaese(myTable, paese);
+      infoBiglia.pct15 = pct15;
+      infoBiglia.pctMaschi=pctMaschi;
+      datiBiglie[paese]= infoBiglia;
   }
+ }
 }
 
+//se il paese deve stare acceso (perche con hover)
+    function restaAccesa(paese){
+      if (filtroAttivo ==="tutte") return true;
+
+      let haDati = paesiConDati[paese]&& datiBiglie[paese]&&Number.isFinite(datiBiglie[paese].pct18);
+      if(filtroAttivo==="No Data") return !haDati;
+      if (!haDati) return false;
+     //se il paese ha dati e un valore numerico valido in pet 18.. allora se il filtro è nodata, mi restituisce solo ciò che è true nei paesi senza dati, se invece non ha dati e il filtro è una fascia numerica, sta spento
+
+    let p = datiBiglie[paese].pct18;
+    if (filtroAttivo==="0-25%") return p <=25;
+    if (filtroAttivo=== "26-50%") return p>25 &&p <=50;
+    if (filtroAttivo==="50+%") return p>50;
+    return true; //p viene salvato nella function datibigliepaesi, e si attiva solo se sta nella determinata fascia
+  }
+
+    //bottoni 
+    function disegnaSinistra(){
+      noStroke();
+      fill("#FFFCF2");
+      textAlign(LEFT, TOP);
+      textSize(14);
+      text("Child marriages rate:", filtroX, filtroYInizio-26);
+
+      let opzioni =["0-25%", "26-50%", "50+%", "No Data", "All"]
+      let valori = ["0-25%", "26-50%", "50+%", "No Data", "All"] //opzioni è la scritta sul bottone, valori è ciò a cui associamo nel codice
+        for (let i = 0; i < opzioni.length; i++) {
+          let y = filtroYInizio + i * bottoneSpazio; //mette ogni bottone uno sotto l’altro (spostandosi tenendo conto dello spazio tra essi)
+          let scelto = (filtroAttivo === valori[i]); //è true solo per il bottone che corrisponde al filtro attivo in quel momento, quindi si colora
+            if (scelto) { //se il bottone è scelto, cambia il colore
+
+      fill("#F6D48B");
+      noStroke();
+      } else {
+      fill("#461E4C");
+      stroke("#FFFCF2");
+      strokeWeight(1);
+      }
+      rect(filtroX, y, bottoneW, bottoneH, 6);
+
+      noStroke();
+      fill(scelto ? "#461E4C" : "#FFFCF2");
+      textAlign(CENTER, CENTER);
+      textSize(12);
+      text(opzioni[i], filtroX + bottoneW / 2, y + bottoneH / 2);
+     }
+    
+//legenda
+  let yLegenda = filtroYInizio + opzioni.length * bottoneSpazio + 16;
+  noStroke();
+  fill("#FFFCF2");
+  textAlign(LEFT, TOP);
+  textSize(14);
+  text("Marble drawing:", filtroX, yLegenda);
+
+  textAlign(LEFT, CENTER);
+  textSize(12);
+
+  //primo pallino
+  fill("#EF8D77");
+  circle(filtroX + 7, yLegenda + 32, 11);
+  fill("#FFFCF2");
+  text("Girls under 18", filtroX + 20, yLegenda + 32);
+
+  //secondo pallino
+  fill("#EEB9A0");
+  circle(filtroX + 7, yLegenda + 54, 11);
+  fill("#FFFCF2");
+  text("Girls under 15", filtroX + 20, yLegenda + 54);
+
+  //terzo pallino
+  fill("#E2B159");
+  circle(filtroX + 7, yLegenda + 76, 11);
+  fill("#FFFCF2");
+  text("Boys under 18", filtroX + 20, yLegenda + 76);
+}
+    
+
+//disegna a destra il nome del paese e le percentuali quando passi sopra una biglia con dati
+function disegnaPannelloDestra(xDestra, yDestra) {
+  if (!hoveredCountry || !datiBiglie[hoveredCountry]) return; //funziona solo se il mouse ci passa sopra
+
+  let d = datiBiglie[hoveredCountry]; //la funzione datibiglije riceve il paese su cui si passa sopra
+
+  noStroke(); //nome del paese
+  fill("#FFFCF2");
+  textAlign(LEFT, TOP);
+  textSize(28);
+  text(hoveredCountry, xDestra, yDestra);
+
+
+  textSize(14);
+
+  fill("#EF8D77");
+  circle(xDestra + 7, yDestra + 52, 11);
+  fill("#FFFCF2");
+  text("Child marriage for girls under 18: " + d.pct18 + "%", xDestra + 20, yDestra + 45);
+
+  fill("#EEB9A0");
+  circle(xDestra + 7, yDestra + 78, 11);
+  fill("#FFFCF2");
+  let t15 = Number.isFinite(d.pct15) ? d.pct15 + "%" : "No data";
+  text("Child marriage for girls under 15: " + t15, xDestra + 20, yDestra + 71);
+
+  fill("#E2B159");
+  circle(xDestra + 7, yDestra + 104, 11);
+  fill("#FFFCF2");
+  let tBoys = Number.isFinite(d.pctBoys) ? d.pctBoys + "%" : "No data";
+  text("Child marriage for boys under 18: " + tBoys, xDestra + 20, yDestra + 97);
+}
 
 function draw() {
   background("#461E4C");
@@ -117,7 +245,8 @@ function draw() {
   textSize(14);
   text("Paesi considerati: " + paesi.length, 180, 115);
 
- 
+  disegnaSinistra();
+
   //posizione biglie contenitore
   let larghezzaBox = 260; 
   let altezzaBox = 520;
@@ -134,6 +263,7 @@ function draw() {
 
   noFill(); //tolgo il riempimento al box
   stroke("#FFFCF2");
+  strokeWeight(1); //rettangolo del barattolo
   rect(boxX, boxY, larghezzaBox, altezzaBox);
 
   hoveredCountry = null; //azzero l'hover all'inizio
@@ -169,11 +299,22 @@ function draw() {
     circle(x, y, diametro);
     }
 
+    //spegne le biglie non selezionate 
+   if (!restaAccesa(paese)) { //mette l’altro cerchio per spegnere la biglia se non viene passata sopra col mouse
+      noStroke();
+      fill(255, 252, 242, 165);
+      circle(x, y, diametro + 1);
+    }
+
+
     if (isHovered) {
       hoveredLabel = { paese: paese, x: x, y: y, haDati: haDati }; //se non ci fosse il -8, la scritta sarebbe attaccata al bordo superiore del pallino, cioè y-raggio
     }
   }
 
+  //scritte a destra
+  let xDestra = min(width - 350, boxX + larghezzaBox + 60); //con min non esce dallo schermo
+  disegnaPannelloDestra(xDestra, 220);
 
 //hover che mi dice il paese (sta dopo perchè almeno va in primo piano)
   if (hoveredLabel) {
@@ -191,6 +332,17 @@ function draw() {
 
 
 function mousePressed() {
+  let valori = ["0-25%", "26-50%", "50+%", "No Data", "tutte"];
+
+  for (let i = 0; i < valori.length; i++) {
+    let y = filtroYInizio + i * bottoneSpazio;
+    if (mouseX > filtroX && mouseX < filtroX + bottoneW && mouseY > y && mouseY < y + bottoneH) { //controlla se si clicca su uno dei bottoni
+      let scelto = valori[i];
+      filtroAttivo = (scelto === "tutte" || filtroAttivo === scelto) ? "tutte" : scelto; //se scegli all, torna a tutte
+      return; 
+    }
+  }
+
   if (hoveredCountry) { //se ho cliccato sopra uno dei pallini corrispondenti al paese
     let encodedCountry = encodeURIComponent(hoveredCountry); //fa si che il programma capisca anche se le scritte hanno apostrofi o accenti
     
