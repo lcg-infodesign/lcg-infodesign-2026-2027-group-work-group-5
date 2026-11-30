@@ -341,9 +341,6 @@ function draw() {
   textSize(42);
   text(continente.toUpperCase(), 140, 80); //to upper case rende le parole in maiuscolo
 
-  textSize(14);
-  text("Paesi considerati: " + paesi.length, 180, 115);
-
   disegnaSinistra();
 
   //posizione biglie contenitore
