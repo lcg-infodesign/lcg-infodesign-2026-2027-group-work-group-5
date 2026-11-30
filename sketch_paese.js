@@ -8,6 +8,12 @@ let valorePercentualeMaschiSotto15 = 0; // valore relativo ai maschi (sex === "M
 let vista = "girls";
 let vistaUnder = "sotto18"; //per modificare la vista della biglia ed i testi
 
+//ripiano
+let yRipiano; //altezza del ripiano
+let coloreMobile = "#7D6680"; //colore del frontale del mobile
+let spessoreRipiano = 16; //spessore del piano d'appoggio
+let altezzaMobile = 80; //altezza del frontale sotto il ripiano
+
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   textFont("Stack Sans Headline");
@@ -74,11 +80,10 @@ function draw() {
   let pct18Attuale = isBoys ? valorePercentualeMaschiSotto18 : valorePercentualeSotto18;
   let pct15Attuale = isBoys ? valorePercentualeMaschiSotto15 : valorePercentualeSotto15;
 
-  noStroke();
-  fill("#7a4c20");
-  rect(0, height * 0.75, width, height * 0.15);
-  fill("#56310f");
-  rect(0, height * 0.90, width, height * 0.10);
+  spessoreRipiano = 16 * scala;
+  altezzaMobile = 110 * scala;
+  yRipiano = height - altezzaMobile - spessoreRipiano;
+  disegnaRipiano();
 
 
   // titolo con il nome del paese 
@@ -237,10 +242,10 @@ function draw() {
 
     // Se il pallino fa parte delle sotto i 15, si sovrappone con il colore dedicato
     if (p.isSotto15) {
-      fill(isBoys ? "#CCB06E" : "#F3B89C");
+      fill(isBoys ? "#FFDF6B" : "#F3B89C");
       noStroke();
     } else if (p.isSotto18) {
-      fill(isBoys ? "#CCB06E" : "#EF8D77");
+      fill(isBoys ? "#FFDF6B" : "#EF8D77");
       noStroke();
     } else {
       fill("#583A61");
@@ -332,6 +337,22 @@ function targhetta (x, y, scala){
   // circle(x + wTarghetta, y, d);
   // circle(x + wTarghetta, y + hTarghetta, d);
 
+}
+
+//disegno ripiano
+function disegnaRipiano() {
+  //frontale ripiano
+  noStroke();
+  fill(coloreMobile);
+  rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio 
+
+  //piano d'appoggio
+  fill(200, 180, 205, 170);
+  rect(0, yRipiano, width, spessoreRipiano);
+
+  //ombra sotto il ripiano
+  fill(70, 30, 76, 90);
+  rect(0, yRipiano + spessoreRipiano, width, 4);
 }
 
 function mousePressed(){

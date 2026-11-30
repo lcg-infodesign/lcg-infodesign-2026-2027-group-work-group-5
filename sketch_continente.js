@@ -60,6 +60,12 @@ let spazioY = 115;
 let hoveredCountry; //chiamo la variabile vuota del paese su cui va il mouse
 let filtroAttivo="tutte" //faccio si che di base si apra con tutti i filtri selezionati al'inizio
 
+//ripiano
+let yRipiano; //altezza del ripiano
+let coloreMobile = "#7D6680"; //colore del frontale del mobile
+let spessoreRipiano = 16; //spessore del piano d'appoggio
+let altezzaMobile = 80; //altezza del frontale sotto il ripiano
+
 //coordinate bottoni filtro a sinistra
 let filtroX = 140;
 let filtroYInizio = 195;
@@ -234,6 +240,99 @@ function disegnaPannelloDestra(xDestra, yDestra) {
   text("Child marriage for boys under 18: " + tBoys, xDestra + 20, yDestra + 97);
 }
 
+//disegno ripiano
+function disegnaRipiano() {
+  //frontale ripiano
+  noStroke();
+  fill(coloreMobile);
+  rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio 
+
+  //piano d'appoggio
+  fill(200, 180, 205, 170);
+  rect(0, yRipiano, width, spessoreRipiano);
+
+  //ombra sotto il ripiano
+  fill(70, 30, 76, 90);
+  rect(0, yRipiano + spessoreRipiano, width, 4);
+}
+
+
+///disegno la targhetta dorata con il nome del continente, centrata sotto il barattolo
+function disegnaTarghetta(nome, xCentro) {
+  let w = 120; //larghezza targhetta
+  let h = 46; //altezza targhetta
+  let xT = xCentro - w / 2; //angolo in alto a sinistra della targhetta
+  let yT = yRipiano + spessoreRipiano + (altezzaMobile - h) / 2; //centrata verticalmente 
+  let raggioAngolo = 9; //quanto sono scavati gli angoli
+
+  let oroTarga = "#D6AE58";
+
+  noStroke();
+
+  //linguette sopra e sotto 
+  fill(oroTarga);
+  ellipse(xCentro, yT, 36, 16);
+  ellipse(xCentro, yT + h, 36, 16);
+  fill(oroTarga);
+  ellipse(xCentro, yT + 1, 28, 10);
+  ellipse(xCentro, yT + h - 1, 28, 10);
+
+  //targhetta
+  fill(oroTarga);
+  formaTarghetta(xT, yT, w, h, raggioAngolo);
+  fill(oroTarga);
+  formaTarghetta(xT + 3, yT + 3, w - 6, h - 6, raggioAngolo);
+
+  //viti ai lati
+  disegnaVite(xT + 10, yT + h / 2);
+  disegnaVite(xT + w - 10, yT + h / 2);
+
+  //nome del continente
+  noStroke();
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  textSize(16);
+  fill("#FFFCF2");
+  text(nome, xCentro, yT + h / 2);
+}
+
+//forma della targhetta precisa 
+function formaTarghetta(x, y, w, h, r) {
+  
+  let angoli = [ //disegno cerchi per fare angoli scavati 
+    [x, y, 90],         //in alto a sinistra
+    [x + w, y, 180],    //in alto a destra
+    [x + w, y + h, 270],//in basso a destra
+    [x, y + h, 360]     //in basso a sinistra
+  ];
+
+  beginShape();
+  for (let i = 0; i < angoli.length; i++) { //scorro i quattro angoli
+    let cx = angoli[i][0]; //centro arco
+    let cy = angoli[i][1];
+    let partenza = angoli[i][2];
+
+    for (let t = 0; t <= 90; t += 10) { //disegno l'arco 
+      let a = radians(partenza - t);
+      vertex(cx + cos(a) * r, cy + sin(a) * r); //disegno l'arco con il coseno e il seno
+    }
+  }
+  endShape(CLOSE);
+}
+
+//vite della targhetta
+function disegnaVite(x, y) {
+  
+  //testa vite
+  fill("#DCD6C8");
+  strokeWeight(1);
+  circle(x, y, 7);
+
+  //linea vite
+  line(x - 2, y + 2, x + 2, y - 2);
+  noStroke();
+}
+
 function draw() {
   background("#461E4C");
 
@@ -251,7 +350,8 @@ function draw() {
   let larghezzaBox = 260; 
   let altezzaBox = 520;
   let boxX = (width - larghezzaBox) / 2; //centrail barattolo in orizzonatle rispetto alla window
-  let boxY = 150;
+  yRipiano = height - altezzaMobile - spessoreRipiano; //il ripiano parte dal fondo della finestra
+  let boxY = yRipiano - altezzaBox; // il barattolo poggia sul ripiano
   let passoX = diametro + 2; //dico quanto sono vicine le biglie in orizzontale (2pixel di spazio)
   let passoY = diametro * 0.86;//dico quanto sono vicine le biglie in verticale
   let cols = max(1, floor((larghezzaBox - diametro) / passoX) + 1); //con cols calcolo quante biglie stanno in una colonna: max 1 dice che almeno una colonna, invece floor arrotonda 
@@ -328,6 +428,9 @@ function draw() {
     textAlign(CENTER, BOTTOM);
     text(hoveredLabel.paese, hoveredLabel.x, hoveredLabel.y - diametro / 2 - 8);
   }
+
+  disegnaRipiano();
+  disegnaTarghetta(continente, boxX + larghezzaBox / 2);
 }
 
 

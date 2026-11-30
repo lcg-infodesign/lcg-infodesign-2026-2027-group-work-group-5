@@ -5,6 +5,12 @@ let selectedCountry = "";
 let poorest = 0;
 let richest = 0;
 
+//ripiano
+let yRipiano; //altezza del ripiano
+let coloreMobile = "#7D6680"; //colore del frontale del mobile
+let spessoreRipiano = 16; //spessore del piano d'appoggio
+let altezzaMobile = 80; //altezza del frontale sotto il ripiano
+
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   textFont("Stack Sans Headline");
@@ -48,11 +54,10 @@ function draw(){
 
   let scala = min(width / 1920, height /1080);
 
-  noStroke();
-  fill("#7a4c20");
-  rect(0, height * 0.75, width, height * 0.15);
-  fill("#56310f");
-  rect(0, height * 0.90, width, height * 0.10);
+  spessoreRipiano = 16 * scala;
+  altezzaMobile = 110 * scala;
+  yRipiano = height - altezzaMobile - spessoreRipiano;
+  disegnaRipiano();
 
   // titolo con il nome del paese 
   let nomePaese = "";
@@ -76,9 +81,6 @@ function draw(){
 
   //sottotitolo che varia
   let titoloGrassetto = "girls under 18";
-  // let numeroGrande = testoValoreSotto18;
-  // let coloreNumero = "#EF8D77";
-  // let frase = "Every dot represents 1% of girls married under 18 in the country.";
 
   textSize(22 * scala);
   fill("#FFFCF2");
@@ -93,8 +95,8 @@ function draw(){
   // textAlign(LEFT, TOP);
 
   //due biglie
-  let coloreNumero = "#EF8D77";
-  let centroY = height * 0.57;
+  let coloreNumero = "#EF9A84";
+  let centroY = yRipiano - 260 * scala; //così il bordo inferiore della biglia tocca il ripiano
   disegnaBiglia(665 * scala, centroY, richest, coloreNumero, scala);
   disegnaBiglia(1250 * scala, centroY, poorest, coloreNumero, scala);
 
@@ -251,6 +253,22 @@ function targhetta (x, y, scala){
   fill("#C69B4C");
   rect(x, y, wTarghetta, hTarghetta, 50);
 
+}
+
+//disegno ripiano
+function disegnaRipiano() {
+  //frontale ripiano
+  noStroke();
+  fill(coloreMobile);
+  rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio 
+
+  //piano d'appoggio
+  fill(200, 180, 205, 170);
+  rect(0, yRipiano, width, spessoreRipiano);
+
+  //ombra sotto il ripiano
+  fill(70, 30, 76, 90);
+  rect(0, yRipiano + spessoreRipiano, width, 4);
 }
 
 function mousePressed(){
