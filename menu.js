@@ -1,7 +1,7 @@
 //menu comune in tutte le pagine
 
 let margine = 30;
-let diamentroBottone = 60;
+let diametroBottone = 60;
 
 //bottoni
 
@@ -24,12 +24,12 @@ function creaBottone(x, y, img, url, etichetta) {
 
     if (img) {
         const imgData = img.canvas.toDataURL();
-        btn.html(`<img src="${imgData}" style="width:100%; height:100%; object-fit:contain;">`)
+        btn.html(`<img src="${imgData}" style="width:100%; height:100%; object-fit:contain;">`);
 
     }
 
     btn.mousePressed (() => {
-        window.locator.href = url;
+        window.location.href = url;
     });
 
     //effetti hover del mouse, si ingrandisce leggermente l'icona

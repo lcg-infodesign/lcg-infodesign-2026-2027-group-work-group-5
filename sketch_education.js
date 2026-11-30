@@ -1,3 +1,6 @@
+let iconaContinente, iconaInfo, iconaTeam; //icone menu
+let continente = "Africa"; //continente letto dall'url da cui si è arrivati
+
 let myTable;
 let selectedCountry = "";
 
@@ -18,13 +21,29 @@ async function setup() {
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
+   //icone menu
+  iconaContinente = await loadImage("assets/icone/continentesingolo.svg");
+  iconaInfo = await loadImage("assets/icone/info.svg");
+  iconaTeam = await loadImage("assets/icone/team.svg");
+
   // legge il parametro passato nell’URL --> tipo ?country=Algeria
   let params = getURLParams();
   if (params.country) { // va a prendere il valore che si trova dentro la chiave country dell'URL
     selectedCountry = decodeURIComponent(params.country); //ripulisce il nome del country da simboli strani, accenti ecc
   }
 
+  if (params.continente) {
+    continente = decodeURIComponent(params.continente);
+  }
+
   percentualiIstruzione();
+
+  //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
+  //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
+  //le x a destra partono dal bordo della finestra e ogni bottone si sposta di un lato più mezzo margine
+  creaBottone(margine, margine, iconaContinente, 'continente.html?continente=' + continente, "Torna al continente");
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
 }
 
 function percentualiIstruzione(){
@@ -314,24 +333,25 @@ function mousePressed(){
   let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
 
   //collegamenti targhette - pagine
+  //?country per trovare la pagina scelta e &continent per tornare al continente su cui si era già
   if(dentroEduX && dentroTargY){
-    window.location.href = "education.html?country=" + encodeURIComponent(selectedCountry);
+    window.location.href = "education.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
   if(dentroResX && dentroTargY){
-    window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry);
+    window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
   if(dentroWeaX && dentroTargY){
-    window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry);
+    window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
   if(dentroBack && dentroTargY){
-    window.location.href = "paese.html?country=" + encodeURIComponent(selectedCountry);
+    window.location.href = "paese.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
   if(dentroOvX && dentroTargY){
-    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry);
+    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
 }

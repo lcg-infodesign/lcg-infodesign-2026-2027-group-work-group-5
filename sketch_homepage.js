@@ -104,7 +104,9 @@ async function setup() {
   posizioniBarattoli();
 
 
-  //bottoni menu
+  //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
+  //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
+  //le x a destra partono dal bordo della finestra e ogni bottone si sposta di un lato più mezzo margine
   creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
   creaBottone(width - (diametroBottone * 3) - margine*2, margine, iconaDomanda, 'introduzione.html', "Rivedi l'introduzione");

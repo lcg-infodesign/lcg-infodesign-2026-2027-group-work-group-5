@@ -100,7 +100,9 @@ async function setup() {
 
   verificaDisponibilitaDati();
 
-  //bottoni menu
+  //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
+  //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
+  //le x a destra partono dal bordo della finestra e ogni bottone si sposta di un lato più mezzo margine
   creaBottone(margine, margine, iconaHome, 'homepage.html', "Torna alla home");
   creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
@@ -459,7 +461,7 @@ function mousePressed() {
   if (hoveredCountry) { //se ho cliccato sopra uno dei pallini corrispondenti al paese
     let encodedCountry = encodeURIComponent(hoveredCountry); //fa si che il programma capisca anche se le scritte hanno apostrofi o accenti
     
-    window.location.href = "paese.html?country=" + encodedCountry + "&continente=" + continente;
+    window.location.href = "paese.html?country=" + encodedCountry + "&continente=" + continente; //&continente serve per non perdere quello selezionato
   }
 }
 

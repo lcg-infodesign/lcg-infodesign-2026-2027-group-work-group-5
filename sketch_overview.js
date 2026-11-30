@@ -1,3 +1,5 @@
+let iconaContinente, iconaInfo, iconaTeam; //icone menu
+
 let myTable;
 let selectedCountry = "";
 let continente = "Africa"; //variabile per salvare il continente "attivo", parte da africa ma cambia in base alla pagina
@@ -79,6 +81,11 @@ async function setup() {
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
+   //icone menu
+  iconaContinente = await loadImage("assets/icone/continentesingolo.svg");
+  iconaInfo = await loadImage("assets/icone/info.svg");
+  iconaTeam = await loadImage("assets/icone/team.svg");
+
   let params = getURLParams();
   if (params.country) {
     selectedCountry = decodeURIComponent(params.country);
@@ -89,6 +96,13 @@ async function setup() {
 
   paesi = paesiContinente[continente];
   preparaDatiPaesi();
+
+  //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
+  //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
+  //le x a destra partono dal bordo della finestra e ogni bottone si sposta di un lato più mezzo margine
+  creaBottone(margine, margine, iconaContinente, 'continente.html?continente=' + continente, "Torna al continente");
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
 }
 
 
@@ -324,8 +338,7 @@ function mousePressed() {
 
   if (mouseX >= bottX && mouseX <= bottX + bottW && mouseY >= bottY && mouseY <= bottY + bottH) {
     if (selectedCountry) {
-      window.location.href = "paese.html?country=" + encodeURIComponent(selectedCountry);
-    } else {
+      window.location.href = "paese.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);    } else { //&continente serve per non perdere quello selezionato
       window.location.href = "paese.html";
     }
   }
