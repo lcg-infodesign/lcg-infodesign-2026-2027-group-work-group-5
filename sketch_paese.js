@@ -2,11 +2,12 @@ let myTable;
 let selectedCountry = "";
 let valorePercentualeSotto18 = 0;
 let valorePercentualeSotto15 = 0;
-let valorePercentualeMaschiSotto18 = 0; // valore relativo ai maschi (sex === "Men") sotto i 18 anni
-let valorePercentualeMaschiSotto15 = 0; // valore relativo ai maschi (sex === "Men") sotto i 15 anni
+let valorePercentualeMaschi = 0; 
 
-let vista = "girls";
-let vistaUnder = "sotto18"; //per modificare la vista della biglia ed i testi
+let vista = "girls"; //decide quale vista è attiva all'inizio
+let vistaUnder = "sotto18"; //per modificare la pagina dopo il click sullo slider
+
+let continente = "Africa";
 
 //ripiano
 let yRipiano; //altezza del ripiano
@@ -58,10 +59,7 @@ function percentualePaese() {
             valorePercentualeSotto15 = valNumero; // salva il dato relativo alle femmine sotto i 15 anni
           }
           if (sexVal === "Men" && indicatorVal === "Married by 18") {
-            valorePercentualeMaschiSotto18 = valNumero; // salva il numero relativo ai maschi sotto i 18 anni
-          }
-          if (sexVal === "Men" && indicatorVal === "Married by 15") {
-            valorePercentualeMaschiSotto15 = valNumero; // salva il dato relativo ai maschi sotto i 15 anni
+            valorePercentualeMaschi = valNumero; // salva il numero relativo ai maschi
           }
         }
       }
@@ -75,10 +73,15 @@ function draw() {
 
   let scala = min(width / 1920, height / 1080); //scalare gli elementi in base alla grandezza del monitor
 
-  // sceglie i valori attivi in base allo switch (girls oppure boys)
-  let isBoys = (vista === "boys");
-  let pct18Attuale = isBoys ? valorePercentualeMaschiSotto18 : valorePercentualeSotto18;
-  let pct15Attuale = isBoys ? valorePercentualeMaschiSotto15 : valorePercentualeSotto15;
+   // sceglie i valori attivi in base allo slider maschi femmine
+  let isBoys = (vista === "boys"); //vale true se sei su "boys", false se sei su "girls"
+
+  //chiede "è attivo isBoys? cioè sei su Boys?" --> se si, usa valorePercentualeMaschi, se no (:) usa valorePercentualeSotto18 delle ragazze
+  let pct18Attuale = isBoys ? valorePercentualeMaschi : valorePercentualeSotto18;
+
+  //chiede "èattivo isBoys?" --> se sì (?) usa 0 perché per i maschi non ci sono dati sotto i 15 anni, se no usa valorePercentualeSotto15 delle femmine
+  let pct15Attuale = isBoys ? 0 : valorePercentualeSotto15;
+
 
   spessoreRipiano = 16 * scala;
   altezzaMobile = 110 * scala;
@@ -117,7 +120,7 @@ function draw() {
 
 
   //sottotitolo che varia
-  let titoloGrassetto = isBoys ? "boys under 18" : "girls under 18 & under 15";
+  let titoloGrassetto = isBoys ? "boys under 18" : "girls under 18 & under 15"; //cambia la parte in grassetto del sottotitolo tra maschi e femmine, co la stessa logica di prima
   let numeroGrande = testoValoreSotto18;
   let coloreNumero = isBoys ? "#CCB06E" : "#EF8D77";
   let frase = isBoys
@@ -151,7 +154,7 @@ function draw() {
 
   textAlign(LEFT, TOP);
 
-  //testo percentuale sotto i 15
+  //testo femmine sotto i 15
   let testoValoreSotto15 = "";
 
   if (pct15Attuale) { 
@@ -245,7 +248,7 @@ function draw() {
       fill(isBoys ? "#FFDF6B" : "#F3B89C");
       noStroke();
     } else if (p.isSotto18) {
-      fill(isBoys ? "#FFDF6B" : "#EF8D77");
+      fill(isBoys ? "#FFDF6B" : "#EF8D77"); //si chiede se siamo sui maschi, se si usa il giallo, sennò il rosso delle femmine
       noStroke();
     } else {
       fill("#583A61");
@@ -355,50 +358,55 @@ function disegnaRipiano() {
   rect(0, yRipiano + spessoreRipiano, width, 4);
 }
 
+//gestisce il click
 function mousePressed(){
   let scala = min(width/1920, height/1080);
 
   //mousePressed per bottone ragazze - ragazzi
-  let sx1 = 80 * scala;
-  let sx2 = 540 * scala;
-  let sy1 = 470 * scala;
-  let sy2 = 539 * scala;
-  let centroSwitch = 310 * scala;
+  let sx1 = 80 * scala; //bordo sinistro slider
+  let sx2 = 540 * scala; //bordo destro
+  let sy1 = 470 * scala; //bordo superiore
+  let sy2 = 539 * scala; //bordo inferiore
+  let centroSwitch = 310 * scala; //centro dello slider, che divide maschi e femmine
 
-  let dentroSwitchX = mouseX >= sx1 && mouseX <= sx2;
-  let dentroSwitchY = mouseY >= sy1 && mouseY <= sy2;
+  let dentroSwitchX = mouseX >= sx1 && mouseX <= sx2; //vero se il mouse è orizzontalmente nello slider
+  let dentroSwitchY = mouseY >= sy1 && mouseY <= sy2; //vero se il mouse è verticalmente nello slider
 
   if (dentroSwitchX && dentroSwitchY){
-    if(mouseX < centroSwitch){
+    if(mouseX < centroSwitch){ //se clicchi sulla metà sinistra dello slider allora vedi girls
       vista = "girls";
     }else {
-      vista = "boys";
+      vista = "boys"; //senno vedi boys
     }
   }
 
   //click sulle targhette in basso
-  let yTarghetteSopra = height - 77 * scala;
-  let yTarghetteSotto = yTarghetteSopra + 50 * scala;
-  let dentroTargY = mouseY >= yTarghetteSopra && mouseY <= yTarghetteSotto;
+  let yTarghetteSopra = height - 77 * scala; //bordo superiore targhette
+  let yTarghetteSotto = yTarghetteSopra + 50 * scala; //bordo inferiore
+  let dentroTargY = mouseY >= yTarghetteSopra && mouseY <= yTarghetteSotto; //vero se il click è sulla fascia delle targhette
   
+  //area X della targhetta education
   let eduX1 = 80 * scala;
   let eduX2 = 330 * scala;
   let dentroEduX = mouseX >= eduX1 && mouseX <= eduX2;
 
+  //area x della targhetta residence
   let resX1 = 410 * scala;
   let resX2 = 660 * scala;
   let dentroResX = mouseX >= resX1 && mouseX <= resX2;
 
+  //area x della targhetta wealth
   let weaX1 = 740 * scala;
   let weaX2 = 990 * scala;
   let dentroWeaX = mouseX >= weaX1 && mouseX <= weaX2;
 
+  //area x della targhetta overview
   let ovX1 = width - 330 * scala;
   let ovX2 = width - 80 * scala;
   let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
 
   //collegamenti targhette - pagine
-  if(dentroEduX && dentroTargY){
+  if(dentroEduX && dentroTargY){ //se clicchi su education apre education.html passando il paese nell'URL
     window.location.href = "education.html?country=" + encodeURIComponent(selectedCountry);
   }
 
