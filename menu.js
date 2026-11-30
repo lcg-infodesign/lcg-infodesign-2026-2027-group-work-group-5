@@ -45,3 +45,61 @@ function creaBottone(x, y, img, url, etichetta) {
   return btn;
 
 }
+
+let mouseSuRicerca = false; //diventa true se il mouse passa sulla barra
+
+function ricercaPaesi(x, y, larghezza, elencoPaesi) {
+
+    let contenitore = select('#ricerca'); //prende i tag dall'html
+    let casella = select('#casella');
+    let suggerimenti = select('#suggerimenti');
+
+    contenitore.position(x, y);
+    contenitore.style('width', larghezza + 'px');
+
+    casella.input(() => {
+    let testo = casella.value().toLowerCase().trim(); //trasforma tutto in minuscolo e senza spazi ai lati
+    suggerimenti.html(''); //toglie i suggerimenti precedenti
+
+    if (testo === '') { //se la casella è vuota nasconde i suggerimenti
+      suggerimenti.style('display', 'none');
+      return;
+    }
+
+    let trovati = 0; //paesi che corrispondono
+    let continenti = Object.keys(elencoPaesi); //nomi dei continenti
+
+    for (let c = 0; c < continenti.length; c++) { //considera un continente alla volta
+      let lista = elencoPaesi[continenti[c]];
+      for (let i = 0; i < lista.length; i++) { //considera i paesi del continente
+        let paese = lista[i];
+        let nomeContinente = continenti[c];
+
+        if (paese.toLowerCase().startsWith(testo)) { //se il nome inizia con quello che è stato scritto
+          let riga = createDiv(paese); //crea il suggerimento (lo stile lo prende dal css #suggerimenti div)
+          riga.parent(suggerimenti);
+          riga.mousePressed(() => { //cliccandolo si apre la pagina del paese e ricorda il continente di riferimento
+            window.location.href = "paese.html?country=" + encodeURIComponent(paese) + "&continente=" + nomeContinente;
+          });
+          trovati++;
+        }
+      }
+    }
+
+    //mostra il riquadro solo se c'è almeno un suggerimento
+    if (trovati > 0) {
+      suggerimenti.style('display', 'block');
+    } else {
+      suggerimenti.style('display', 'none');
+    }
+    });
+
+    //se il mouse è sulla barra diventa true
+    contenitore.mouseOver(() => {
+        mouseSuRicerca = true;
+    });
+    contenitore.mouseOut(() => {
+        mouseSuRicerca = false;
+    });
+
+}

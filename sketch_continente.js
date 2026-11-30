@@ -106,6 +106,12 @@ async function setup() {
   creaBottone(margine, margine, iconaHome, 'homepage.html', "Torna alla home");
   creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
+
+  //barra di ricerca
+  let xRicerca = margine * 2 + diametroBottone;
+  let larghezzaRicerca = width - xRicerca - (diametroBottone * 2 + margine * 3/2) - margine;
+  
+  ricercaPaesi(xRicerca, margine, larghezzaRicerca, paesiContinente);
 }
 
 //ciclo che scorre uno alla volta tutti i paesi dell'array paesi 
@@ -354,7 +360,9 @@ function draw() {
   fill("#FFFCF2");
   noStroke();
   textSize(42);
-  text(continente.toUpperCase(), 140, 80); //to upper case rende le parole in maiuscolo
+  textAlign(LEFT, BASELINE);
+  textStyle(BOLD);
+  text(continente.toUpperCase(), margine, 150); //to upper case rende le parole in maiuscolo
 
   disegnaSinistra();
 
@@ -447,6 +455,9 @@ function draw() {
 
 
 function mousePressed() {
+
+  if (mouseSuRicerca) return; //se si clicca sulla ricerca, il click non attiva filtri o biglie sotto
+
   let valori = ["0-25%", "26-50%", "50+%", "No Data", "tutte"];
 
   for (let i = 0; i < valori.length; i++) {
