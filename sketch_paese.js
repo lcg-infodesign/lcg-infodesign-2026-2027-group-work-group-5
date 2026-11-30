@@ -26,6 +26,9 @@ async function setup() {
   if (params.country) { // va a prendere il valore che si trova dentro la chiave country dell'URL
     selectedCountry = decodeURIComponent(params.country); // ripulisce il nome del country da simboli strani, accenti ecc
   }
+  if (params.continente) {
+  continente = decodeURIComponent(params.continente);
+}
 
   percentualePaese();
 }
@@ -418,9 +421,9 @@ function mousePressed(){
     window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry);
   }
 
-  if(dentroOvX && dentroTargY){
-    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry);
-  }
+  if (dentroOvX && dentroTargY) {
+  window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
+}
 
 }
 

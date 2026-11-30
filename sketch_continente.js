@@ -236,7 +236,7 @@ function disegnaPannelloDestra(xDestra, yDestra) {
   fill("#E2B159");
   circle(xDestra + 7, yDestra + 104, 11);
   fill("#FFFCF2");
-  let tBoys = Number.isFinite(d.pctBoys) ? d.pctBoys + "%" : "No data";
+  let tBoys = Number.isFinite(d.pctMaschi) ? d.pctMaschi + "%" : "No data";
   text("Child marriage for boys under 18: " + tBoys, xDestra + 20, yDestra + 97);
 }
 
