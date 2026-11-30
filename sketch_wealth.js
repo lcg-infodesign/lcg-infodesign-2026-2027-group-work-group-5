@@ -249,7 +249,7 @@ function targhetta (x, y, scala){
 
   noStroke();
   fill("#C69B4C");
-  rect(x, y, wTarghetta, hTarghetta);
+  rect(x, y, wTarghetta, hTarghetta, 50);
 
 }
 
