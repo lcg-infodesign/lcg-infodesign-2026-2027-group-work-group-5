@@ -1,3 +1,5 @@
+let iconaInfo, iconaTeam, iconaDomanda; //icone menu
+
 let larghezzaBarattolo = 220; //dimensioni barattolo 
 let altezzaBarattolo = 400;
 let diametro = 36; //diametro di ogni biglia
@@ -91,8 +93,21 @@ async function setup() {
   textSize(18);
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
+
+
+  //icone menu
+  iconaInfo = await loadImage("assets/icone/info.svg");
+  iconaTeam = await loadImage("assets/icone/team.svg");
+  iconaDomanda = await loadImage("assets/icone/domanda.svg");
+
   preparaDatiContinenti();
   posizioniBarattoli();
+
+
+  //bottoni menu
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
+  creaBottone(width - (diametroBottone * 3) - margine*2, margine, iconaDomanda, 'introduzione.html', "Rivedi l'introduzione");
 }
 
 function preparaDatiContinenti() {

@@ -1,3 +1,5 @@
+let iconaHome, iconaInfo, iconaTeam; //icone menu
+
 let myTable;
 
 let paesiContinente = {
@@ -81,6 +83,12 @@ async function setup() {
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
+  //menu
+  iconaHome = await loadImage("assets/icone/home.svg");
+  iconaInfo = await loadImage("assets/icone/info.svg");
+  iconaTeam = await loadImage("assets/icone/team.svg");
+  
+
   let params = getURLParams();
   if (params.continente) {
     continente = params.continente;
@@ -91,6 +99,11 @@ async function setup() {
   paesi = paesiContinente[continente]; //dalla lista con tutti i paesi prende quella scelta
 
   verificaDisponibilitaDati();
+
+  //bottoni menu
+  creaBottone(margine, margine, iconaHome, 'homepage.html', "Torna alla home");
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
 }
 
 //ciclo che scorre uno alla volta tutti i paesi dell'array paesi 
