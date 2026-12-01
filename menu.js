@@ -1,7 +1,7 @@
 //menu comune in tutte le pagine
 
 let margine = 30;
-let diametroBottone = 60;
+let diametroBottone = 45;
 
 //bottoni
 
