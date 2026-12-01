@@ -185,7 +185,9 @@ function draw() {
   let centerX = width / 2;
   let centerY = height * 0.57;
 
-  stroke("#87D5F6");
+  //colore stroke che cambia in base alla percentuale, con il colore della pagina di insieme
+  stroke(coloreSfondoDaPercentuale(valorePercentualeSotto18));
+
   strokeWeight(3 * scala);
   fill("#461E4C");
   circle(centerX, centerY, 670 * scala);
