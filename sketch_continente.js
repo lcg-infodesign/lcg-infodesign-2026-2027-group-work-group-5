@@ -220,11 +220,6 @@ function verificaDisponibilitaDati() {
   fill("#FFFCF2");
   text("Girls under 15", filtroX + 20, yLegenda + 54);
 
-  //terzo pallino
-  fill("#E2B159");
-  circle(filtroX + 7, yLegenda + 76, 11);
-  fill("#FFFCF2");
-  text("Boys under 18", filtroX + 20, yLegenda + 76);
 }
     
 

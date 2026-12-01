@@ -11,7 +11,6 @@ let filtroAttivo = "tutte"; //così di base parte in modo che siano tutti visibi
 // colori biglie in corrispondenza alla fascia di età
 let coloreRagazze18 = "#EF8D77";
 let coloreRagazze15 = "#EEB9A0";
-let coloreRagazzi18 = "#F6D48B";
 
 let yRipiano; //altezza del ripiano
 let coloreMobile = "#7D6680"; //colore del frontale del mobile
@@ -299,7 +298,7 @@ function disegnaVite(x, y) {
 //legenda
 function disegnaLegenda() {
   let larghezzaLegenda = 130;
-  let altezzaLegenda = 112;
+  let altezzaLegenda = 95;
   let margine = max(40, xAfrica); 
   let xL = width - margine - larghezzaLegenda; 
   let yL = 80;
@@ -316,8 +315,8 @@ function disegnaLegenda() {
   textSize(12);
   text("Marble drawing:", xL + 14, yL + 12);
 
-  let voci = ["Girls under 18", "Girls under 15", "Boys under 18"]; // colori corrispondenti alle fasce di età
-  let colori = [coloreRagazze18, coloreRagazze15, coloreRagazzi18];
+  let voci = ["Girls under 18", "Girls under 15"]; // colori corrispondenti alle fasce di età
+  let colori = [coloreRagazze18, coloreRagazze15];
 
   for (let i = 0; i < voci.length; i++) { //scorro le tre voci della legenda
     let yVoce = yL + 44 + i * 24; // ogni voce 24px in basso alla precedente

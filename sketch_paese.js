@@ -429,11 +429,11 @@ function mousePressed(){
   }
 
   if(dentroResX && dentroTargY){
-    window.location.href = "education.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
+    window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
-   if(dentroResX && dentroTargY){
-    window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
+   if(dentroOvX && dentroTargY){
+    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
   if(dentroWeaX && dentroTargY){
