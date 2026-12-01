@@ -332,7 +332,7 @@ function disegnoTarghetta(scala){
   targhetta(80 * scala, yTarghette, scala);
   targhetta(410 * scala, yTarghette, scala);
   targhetta(740 * scala, yTarghette, scala);
-  targhetta(width -330 * scala, yTarghette, scala);
+  // targhetta(width -330 * scala, yTarghette, scala);
   //testi delle targhette
   fill("#FFFCF2");
   textFont("Stack Sans Headline");
@@ -342,7 +342,7 @@ function disegnoTarghetta(scala){
   text("Level of Education", 205 * scala, yTesto);
   text("Residence", 535 * scala, yTesto);
   text("Level of Wealth", 865 * scala, yTesto);
-  text("View the Overview", width - 205 * scala, yTesto);
+  // text("View the Overview", width - 205 * scala, yTesto);
 
   pop();
 }
@@ -426,9 +426,9 @@ function mousePressed(){
   let dentroWeaX = mouseX >= weaX1 && mouseX <= weaX2;
 
   //area x della targhetta overview
-  let ovX1 = width - 330 * scala;
-  let ovX2 = width - 80 * scala;
-  let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
+  // let ovX1 = width - 330 * scala;
+  // let ovX2 = width - 80 * scala;
+  // let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
 
   //collegamenti targhette - pagine
   //?country per trovare la pagina scelta e &continent per tornare al continente su cui si era già
@@ -440,9 +440,9 @@ function mousePressed(){
     window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
-   if(dentroOvX && dentroTargY){
-    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
-  }
+  //  if(dentroOvX && dentroTargY){
+  //   window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
+  // }
 
   if(dentroWeaX && dentroTargY){
     window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
