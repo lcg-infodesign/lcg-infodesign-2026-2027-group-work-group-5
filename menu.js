@@ -1,7 +1,7 @@
 //menu comune in tutte le pagine
 
 let margine = 30;
-let diametroBottone = 45;
+let diametroBottone = 44;
 
 //bottoni
 
@@ -13,6 +13,7 @@ function creaBottone(x, y, img, url, etichetta) {
 
     btn.style('width', diametroBottone + 'px');
     btn.style('height', diametroBottone + 'px');
+    btn.style('border-radius', '50%'); //rendo la parte cliccabile tonda come l'icona
     btn.style('padding', '0');
     btn.style('background-color', 'transparent');
     btn.style('border', 'none'); //tolgo sfondo e stroke che sono già nell'immagine dell'icona

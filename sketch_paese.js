@@ -278,7 +278,11 @@ function draw() {
   }
 
   interruttoreSwitch(scala);
+  
+  if (vista === "girls") {
   disegnoTarghetta(scala);
+  }
+
 
 }
 
@@ -397,7 +401,9 @@ function mousePressed(){
     }
   }
 
-  //click sulle targhette in basso
+  //bottoni che si vedono solo nelle ragazze
+  if (vista === "girls") {
+    //click sulle targhette in basso
   let yTarghetteSopra = height - 77 * scala; //bordo superiore targhette
   let yTarghetteSotto = yTarghetteSopra + 50 * scala; //bordo inferiore
   let dentroTargY = mouseY >= yTarghetteSopra && mouseY <= yTarghetteSotto; //vero se il click è sulla fascia delle targhette
@@ -439,6 +445,9 @@ function mousePressed(){
   if(dentroWeaX && dentroTargY){
     window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
+  }
+
+  
 
 }
 
