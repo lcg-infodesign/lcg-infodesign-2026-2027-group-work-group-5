@@ -13,6 +13,7 @@ function coloreSfondoDaPercentuale(pct18) { //sceglie il colore di sfondo della 
 function calcolaDatiBigliaPaese(table, nomePaese) {
   let pct18 = 0;
   let pct15 = 0;
+  let maschi18 = 0;
 
   if (table) { //controlla che table esista e sia collegata
     for (let r = 0; r < table.getRowCount(); r++) {
@@ -25,13 +26,26 @@ function calcolaDatiBigliaPaese(table, nomePaese) {
         let val = parseFloat(table.getString(r, "value")); //parseFloat converte il valore della colonna value in numero decimale
         let indicatore = table.getString(r, "indicator"); //legge quale indicatore rappresenta quella riga
         if (Number.isFinite(val)) {
-            //se il numero è finito salva in pct18 se l'indicatore è Married by 18 e in pct15 se è Married by 15
+           //se il numero è finito salva in pct18 se l'indicatore è Married by 18 e in pct15 se è Married by 15
           if (indicatore === "Married by 18") pct18 = val;
           if (indicatore === "Married by 15") pct15 = val;
         }
       }
+
+        if(
+          table.getString(r, "area") === nomePaese &&
+          table.getString(r, "sex") === "Men" &&
+          table.getString(r, "measure") == "Percent" &&
+          table.getString(r, "disaggregation") === "Total"
+        ){
+          let val = parseFloat(table.getString(r, "value"));
+          let indicatore = table.getString(r, "indicator");
+          if (Number.isFinite(val)&& indicatore === "Married by 18")
+            maschi18 = val;
+        } 
+      }
     }
-  }
+  
 
   // creazione griglia dei 100 punti più vicini al centro della biglia
   let R = 100; //raggio della biglia
@@ -68,16 +82,18 @@ function calcolaDatiBigliaPaese(table, nomePaese) {
   return {
     pct18: pct18,
     pct15: pct15,
+    maschi18: maschi18,
     R: R,
     coloreSfondo: coloreSfondoDaPercentuale(pct18),
-    fascia18: calcolaCurvaDaPercentuale(pallini100, pct18, R),
-    fascia15: calcolaCurvaDaPercentuale(pallini100, pct15, R)
+    fascia18: calcolaCurvaDaPercentuale(pallini100, pct18, R, "donne"), //l'ultimo valore è il tipo che mi specifica se quei dati appartengono alle donne o agli uomini
+    fascia15: calcolaCurvaDaPercentuale(pallini100, pct15, R, "donne"), //serve dopo perchè sennò non si distinguono
+    fasciaMaschi18: calcolaCurvaDaPercentuale(pallini100, maschi18, R, "maschi")
   };
 }
 
 
 // ricava i punti della fascia curva a partire dalla percentuale
-function calcolaCurvaDaPercentuale(pallini100, pct, R) { //tiene conto di i 100 pallini ordinati vicini all'onda, della percentuale totale, e del raggio
+function calcolaCurvaDaPercentuale(pallini100, pct, R, tipo = "donne") { //tiene conto di i 100 pallini ordinati vicini all'onda, della percentuale totale, e del raggio
   let nColorati = constrain(round(pct), 0, pallini100.length); //constrain serve a bloccare un numero dentro un intervallo minimo e massimo, i suoi argomenti sono sempre (valore, minimo, massimo)
   let colorati = pallini100.slice(0, nColorati); //slice seleziona i pallini ordinati da 0 a ncolorati quanti ne servono per la fascia
 
@@ -121,7 +137,7 @@ function calcolaCurvaDaPercentuale(pallini100, pct, R) { //tiene conto di i 100 
     sotto.push({ x: R * 1.15, y: sotto[sotto.length - 1].y });
   }
 
-  return { nColorati: nColorati, sopra: sopra, sotto: sotto }; //ritorna un oggetto che tiene conto di quanti pallini sono colorati e i deu array sopa e sotto
+  return { tipo: tipo, nColorati: nColorati, sopra: sopra, sotto: sotto }; //ritorna un oggetto che tiene conto del tipo di dato(maschi o femmine), di quanti pallini sono colorati e i deu array sopa e sotto
 }
 
 //funzione per una curva fluida, senza scalini nella fascia
@@ -140,6 +156,22 @@ function disegnaStratoCurva(fascia, diametro, scala, colore, scalaSegno) {
 
   fill(colore);
   noStroke();
+
+  //maschi sempre a pallini anche a percentuali alte
+  if (fascia.tipo === "maschi"){ //viene considerato solo se fa parte dei dati relativi ai maschi
+    let raggio = diametro/2;
+    let raggioPallino= diametro*0.045*scalaSegno;
+    let passo = diametro *0.11*scalaSegno;
+    let quanti= min(fascia.nColorati, 11); //metto un limite, in modo che i pallini non escano dalla biglia
+    let inizioX= -((quanti-1)*passo)/2; //in questo modo la fila di pallini parte dal centro della biglia quindi è centrata
+
+    for(let k=0; k<quanti; k++){
+      let x = inizioX+k*passo;
+      let y= sin(map(x, -raggio, raggio, -PI, PI))*(diametro*0.11*scalaSegno);
+      circle(x, y, raggioPallino*2);
+    }
+    return;
+  }
 
   //se sono pochi pallini, li lascio pallini e non fascia, che però comunque seguendo l'onda
   if (fascia.nColorati <= 4) {
@@ -171,13 +203,14 @@ function disegnaStratoCurva(fascia, diametro, scala, colore, scalaSegno) {
 }
 
 // disegna la biglia
-function disegnaBigliaIllustrata(dati, cx, cy, diametro, coloreSfondo, coloreFascia, coloreUnder15, coloreBordo) {
+function disegnaBigliaIllustrata(dati, cx, cy, diametro, coloreSfondo, coloreFascia, coloreUnder15, coloreMaschi) {
   if (!dati) return; //se dati non esiste esce subito
 
   // se coloreSfondo non è una stringa/colore valido (es. se viene passato un oggetto o undefined), usa dati.coloreSfondo
   let sfondo = (typeof coloreSfondo === "string") ? coloreSfondo : dati.coloreSfondo;
   let fascia = (typeof coloreFascia === "string") ? coloreFascia : "#EF8D77";
   let under15 = (typeof coloreUnder15 === "string") ? coloreUnder15 : "#F3B89C";
+  let maschi = (typeof coloreMaschi === "string") ? coloreMaschi:"#C49E4B";
   let scala = diametro / (dati.R * 2);
 
   push();
@@ -194,7 +227,8 @@ function disegnaBigliaIllustrata(dati, cx, cy, diametro, coloreSfondo, coloreFas
 
   //fasce colorate
   disegnaStratoCurva(dati.fascia18, diametro, scala, fascia, 1); 
-  disegnaStratoCurva(dati.fascia15, diametro, scala, under15, 0.72);
+  disegnaStratoCurva(dati.fascia15, diametro, scala, under15, 1);
+  disegnaStratoCurva(dati.fasciaMaschi18, diametro, scala, maschi, 0.72);
 
 
 

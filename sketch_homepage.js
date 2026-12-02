@@ -185,7 +185,7 @@ function disegnaBiglieNelBarattolo(nomeContinente, xBox, yBox) {
         coloreSfondoDaPercentuale(datiBiglie[paese].pct18),
         "#EF8D77",
         "#EEB9A0",
-        "#461E4C"
+        "#C49E4B"
       );
     } else {
       noStroke();
