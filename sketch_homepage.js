@@ -1,7 +1,8 @@
 let iconaInfo, iconaTeam, iconaDomanda; //icone menu
 
-let larghezzaBarattolo = 220; //dimensioni barattolo 
-let altezzaBarattolo = 400;
+let imgBarattolo;
+let larghezzaBarattolo = 260; //dimensioni barattolo 
+let altezzaBarattolo = 350;
 let diametro = 36; //diametro di ogni biglia
 
 let xAfrica, xAmerica, xAsia, xEuropa, xOceania; //variabili per la posizione su x di ogni barattolo di ogni continente
@@ -11,6 +12,7 @@ let filtroAttivo = "tutte"; //così di base parte in modo che siano tutti visibi
 // colori biglie in corrispondenza alla fascia di età
 let coloreRagazze18 = "#EF8D77";
 let coloreRagazze15 = "#EEB9A0";
+let coloreRagazzi = "#FFDF6B";
 
 let yRipiano; //altezza del ripiano
 let coloreMobile = "#7D6680"; //colore del frontale del mobile
@@ -109,6 +111,8 @@ async function setup() {
   creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
   creaBottone(width - (diametroBottone * 3) - margine*2, margine, iconaDomanda, 'introduzione.html', "Rivedi l'introduzione");
+
+  imgBarattolo = await loadImage("assets/barattolo.png"); //carica il png del barattolo
 }
 
 function preparaDatiContinenti() {
@@ -161,9 +165,9 @@ function disegnaBiglieNelBarattolo(nomeContinente, xBox, yBox) {
   let listaPaesi = paesiContinente[nomeContinente]; //prendo la lista dei paesi di quel continente
   let passoX = diametro + 2; //dico quanto sono vicine le biglie in orizzontale
   let passoY = diametro * 0.86; //dico quanto sono vicine le biglie in verticale
-  let cols = max(1, floor((larghezzaBarattolo - diametro) / passoX) + 1); //con cols calcolo quante biglie stanno in una riga
+  let cols = max(1, floor((larghezzaBarattolo - 44 - diametro) / passoX) + 1); //con cols calcolo quante biglie stanno in una riga (-44 per far stare le biglie nel barattolo png)
   let startX = xBox + (larghezzaBarattolo - (cols - 1) * passoX) / 2; //così centro la griglia di biglie nel barattolo
-  let bottomY = yBox + altezzaBarattolo - diametro / 2 - 6; //parto dal basso
+  let bottomY = yBox + altezzaBarattolo - diametro / 2 - 40; //parto dal basso
 
   for (let i = 0; i < listaPaesi.length; i++) { //scorro ogni paese del barattolo
     let paese = listaPaesi[i]; //dico a che piano sta la biglia
@@ -171,7 +175,7 @@ function disegnaBiglieNelBarattolo(nomeContinente, xBox, yBox) {
     let colIdx = i % cols;
     let sfalsamento = (rigaDalBasso % 2 === 1) ? passoX * 0.5 : 0;
     let bx = startX + colIdx * passoX + sfalsamento;
-    if (bx > xBox + larghezzaBarattolo - diametro / 2) bx -= passoX;
+    if (bx > xBox + larghezzaBarattolo - 22 - diametro / 2) bx -= passoX; //-22 per centrare le biglie nel barattolo png
     let by = bottomY - rigaDalBasso * passoY;
 
     if (by - diametro / 2 < yBox + 28) break; //così la biglia non rischia di sovrapporsi al nome del paese
@@ -298,7 +302,7 @@ function disegnaVite(x, y) {
 //legenda
 function disegnaLegenda() {
   let larghezzaLegenda = 130;
-  let altezzaLegenda = 95;
+  let altezzaLegenda = 115;
   let margine = max(40, xAfrica); 
   let xL = width - margine - larghezzaLegenda; 
   let yL = 80;
@@ -315,8 +319,8 @@ function disegnaLegenda() {
   textSize(12);
   text("Marble drawing:", xL + 14, yL + 12);
 
-  let voci = ["Girls under 18", "Girls under 15"]; // colori corrispondenti alle fasce di età
-  let colori = [coloreRagazze18, coloreRagazze15];
+  let voci = ["Girls under 18", "Girls under 15", "Boys under 18"]; // colori corrispondenti alle fasce di età
+  let colori = [coloreRagazze18, coloreRagazze15, coloreRagazzi];
 
   for (let i = 0; i < voci.length; i++) { //scorro le tre voci della legenda
     let yVoce = yL + 44 + i * 24; // ogni voce 24px in basso alla precedente
@@ -421,39 +425,24 @@ function draw() {
   disegnaRipiano();
   
   //barattolo Africa
-  fill("#FFFCF2");
-  stroke("#FFFCF2");
-  strokeWeight(2);
-  rect(xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   disegnaBiglieNelBarattolo("Africa",xAfrica, yBarattoli);
+  image(imgBarattolo, xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo America
-  fill("#FFFCF2");
-  stroke("#FFFCF2");
-  strokeWeight(2);
-  rect(xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   disegnaBiglieNelBarattolo("America", xAmerica, yBarattoli);
+  image(imgBarattolo, xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo Asia
-  fill("#FFFCF2");
-  stroke("#FFFCF2");
-  strokeWeight(2);
-  rect(xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   disegnaBiglieNelBarattolo("Asia", xAsia, yBarattoli);
+  image(imgBarattolo, xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo Europa
-  fill("#FFFCF2");
-  stroke("#FFFCF2");
-  strokeWeight(2);
-  rect(xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   disegnaBiglieNelBarattolo("Europa", xEuropa, yBarattoli);
+  image(imgBarattolo, xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo Oceania
-  fill("#FFFCF2");
-  stroke("#FFFCF2");
-  strokeWeight(2);
-  rect(xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo, 25);
   disegnaBiglieNelBarattolo("Oceania", xOceania, yBarattoli);
+  image(imgBarattolo, xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
 
   //targhette con i nomi dei continenti, centrate sotto ogni barattolo

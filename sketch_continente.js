@@ -75,6 +75,8 @@ let bottoneW = 78;
 let bottoneH = 26;
 let bottoneSpazio = 32;
 
+let imgBarattolo;
+
 
 
 async function setup() {
@@ -87,6 +89,9 @@ async function setup() {
   iconaHome = await loadImage("assets/icone/home.svg");
   iconaInfo = await loadImage("assets/icone/info.svg");
   iconaTeam = await loadImage("assets/icone/team.svg");
+
+  //barattolo
+  imgBarattolo = await loadImage("assets/barattolo.png");
   
 
   let params = getURLParams();
@@ -219,6 +224,12 @@ function verificaDisponibilitaDati() {
   circle(filtroX + 7, yLegenda + 54, 11);
   fill("#FFFCF2");
   text("Girls under 15", filtroX + 20, yLegenda + 54);
+
+  //terzo pallino
+  fill("#FFDF6B");
+  circle(filtroX + 7, yLegenda + 76, 11);
+  fill("#FFFCF2");
+  text("Boys under 18", filtroX + 20, yLegenda + 76);
 
 }
     
@@ -362,24 +373,20 @@ function draw() {
   disegnaSinistra();
 
   //posizione biglie contenitore
-  let larghezzaBox = 260; 
-  let altezzaBox = 520;
+  let larghezzaBox = 343; 
+  let altezzaBox = 462;
   let boxX = (width - larghezzaBox) / 2; //centrail barattolo in orizzonatle rispetto alla window
   yRipiano = height - altezzaMobile - spessoreRipiano; //il ripiano parte dal fondo della finestra
   let boxY = yRipiano - altezzaBox; // il barattolo poggia sul ripiano
   let passoX = diametro + 2; //dico quanto sono vicine le biglie in orizzontale (2pixel di spazio)
   let passoY = diametro * 0.86;//dico quanto sono vicine le biglie in verticale
-  let cols = max(1, floor((larghezzaBox - diametro) / passoX) + 1); //con cols calcolo quante biglie stanno in una colonna: max 1 dice che almeno una colonna, invece floor arrotonda 
+  let cols = max(1, floor((larghezzaBox - 56 - diametro) / passoX) + 1); //con cols calcolo quante biglie stanno in una colonna: max 1 dice che almeno una colonna, invece floor arrotonda  (-56 per adattarle al barattolo png)
   //prima biglia appoggiata a sinistra, il centro non può stare sul bordo sinistro del box ma almeno a distanza raggio, quindi sotraendolo trovo lo spazio utile per spostarsi da un centro all'altro
   //poi divido questo spazio per il passo(capisco quanti passi in orizzontale posso fare) + 1 perchè devo conare anche lo spazion tra una biglia e la successiva
   //quindi il max dice: se la larghezzabox è piccolissima, almeno garantisce sempre una colonna
-  let startX = boxX + (larghezzaBox - (cols - 1) * passoX) / 2; //trovo la x di partenza a sinistra, così tutta la griglia di colonne è centrtata in larghezzabox
-  let bottomY = boxY + altezzaBox - diametro / 2 - 6; //trovo la y della fila più in basos, partendo dal fondo del barattolo
+  let startX = boxX + (larghezzaBox - (cols - 1) * passoX) / 2 +18; //trovo la x di partenza a sinistra, così tutta la griglia di colonne è centrtata in larghezzabox (+18 per adattarle al barattolo png)
+  let bottomY = boxY + altezzaBox - diametro / 2 - 54; //trovo la y della fila più in basos, partendo dal fondo del barattolo (-54 per adattarle al barattolo png)
 
-  noFill(); //tolgo il riempimento al box
-  stroke("#FFFCF2");
-  strokeWeight(1); //rettangolo del barattolo
-  rect(boxX, boxY, larghezzaBox, altezzaBox);
 
   hoveredCountry = null; //azzero l'hover all'inizio
   let hoveredLabel = null; //preparo la variabile, per ora vuota, per l'etichetta del hover
@@ -392,7 +399,7 @@ function draw() {
     let colIdx = i % cols; //calcolo il nome della colonna con il resto della divisione
     let sfalsamento = (rigaDalBasso % 2 === 1) ? passoX * 0.5 : 0; //permette di fare la mezza scacchierA: dico che nelle righe pari nonn c'è spostamento, quindi parte da 0 a sinistra se invecesono dispari, alloraparte da un po dopo
     let x = startX + colIdx * passoX + sfalsamento; //quindi ora trovo la x finale del centro della biglie e lo faccio sommando partenza, colonna e sfalsamento
-    if (x > boxX + larghezzaBox - diametro / 2) x -= passoX; //contrllo se la biglia non esce dal contenitore, in tal caso la x è uguale a passo x (con il -= essendo che son sfalsate, le biglie non escono dal barattolo, perchè se la riga era già piena, aggiungendo il pezzino l'ultima biglia fiirebbe oltre )
+    if (x > boxX + larghezzaBox - 50 - diametro / 2) x -= passoX; //contrllo se la biglia non esce dal contenitore, in tal caso la x è uguale a passo x (con il -= essendo che son sfalsate, le biglie non escono dal barattolo, perchè se la riga era già piena, aggiungendo il pezzino l'ultima biglia fiirebbe oltre )  (-50 per adattarle al barattolo png)
     let y = bottomY - rigaDalBasso * passoY; //calcolo la y finale partenzo dal basso e salendo col meno verso l'alto, sempre di passoy (salgo verso l'alto ogni volta che rigadalbasso aumenta )
 
     let d = dist(mouseX, mouseY, x, y); //d è la distanza tra le coordinate del mouse e le coordinate di ogni pallino
@@ -426,6 +433,9 @@ function draw() {
       hoveredLabel = { paese: paese, x: x, y: y, haDati: haDati }; //se non ci fosse il -8, la scritta sarebbe attaccata al bordo superiore del pallino, cioè y-raggio
     }
   }
+
+  //barattolo
+  image(imgBarattolo, boxX, boxY, larghezzaBox, altezzaBox);
 
   //scritte a destra
   let xDestra = min(width - 350, boxX + larghezzaBox + 60); //con min non esce dallo schermo
