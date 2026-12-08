@@ -17,9 +17,10 @@ canvas {
 
 #lente {
   position: absolute;
-  left: 24px;
-  top: 11px;
-  width: 22px;
+  left: 18px;
+  top: 50%; /*resta centrata qualsiasi dimensione sia*/
+  transform: translateY(-50%); /*resta centrata qualsiasi dimensione sia*/
+  width: 17px;
   pointer-events: none;
 }
 

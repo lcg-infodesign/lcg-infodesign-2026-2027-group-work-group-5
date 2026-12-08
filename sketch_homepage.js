@@ -97,9 +97,9 @@ async function setup() {
 
 
   //icone menu
-  iconaInfo = await loadImage("assets/icone/info.svg");
-  iconaTeam = await loadImage("assets/icone/team.svg");
-  iconaDomanda = await loadImage("assets/icone/domanda.svg");
+  iconaInfo = ("assets/icone/info.svg");
+  iconaTeam = ("assets/icone/team.svg");
+  iconaDomanda = ("assets/icone/domanda.svg");
 
   preparaDatiContinenti();
   posizioniBarattoli();

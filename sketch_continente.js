@@ -86,9 +86,9 @@ async function setup() {
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
   //menu
-  iconaHome = await loadImage("assets/icone/home.svg");
-  iconaInfo = await loadImage("assets/icone/info.svg");
-  iconaTeam = await loadImage("assets/icone/team.svg");
+  iconaHome = ("assets/icone/home.svg");
+  iconaInfo = ("assets/icone/info.svg");
+  iconaTeam = ("assets/icone/team.svg");
 
   //barattolo
   imgBarattolo = await loadImage("assets/barattolo.png");

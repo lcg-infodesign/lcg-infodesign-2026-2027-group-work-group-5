@@ -21,9 +21,9 @@ async function setup() {
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
    //icone menu
-  iconaContinente = await loadImage("assets/icone/continentesingolo.svg");
-  iconaInfo = await loadImage("assets/icone/info.svg");
-  iconaTeam = await loadImage("assets/icone/team.svg");
+  iconaContinente = ("assets/icone/continentesingolo.svg");
+  iconaInfo = ("assets/icone/info.svg");
+  iconaTeam = ("assets/icone/team.svg");
 
   // legge il parametro passato nell’URL --> tipo ?country=Algeria
   let params = getURLParams();

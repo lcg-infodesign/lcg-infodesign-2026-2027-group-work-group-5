@@ -22,9 +22,9 @@ async function setup() {
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
    //icone menu
-  iconaContinente = await loadImage("assets/icone/continentesingolo.svg");
-  iconaInfo = await loadImage("assets/icone/info.svg");
-  iconaTeam = await loadImage("assets/icone/team.svg");
+  iconaContinente = ("assets/icone/continentesingolo.svg");
+  iconaInfo = ("assets/icone/info.svg");
+  iconaTeam = ("assets/icone/team.svg");
 
   // legge il parametro passato nell’URL --> tipo ?country=Algeria
   let params = getURLParams();
@@ -271,8 +271,8 @@ function disegnoTarghette(scala){
   text("Level of Education", 205 * scala, yTesto);
   text("Residence", 535 * scala, yTesto);
   text("Level of Wealth", 865 * scala, yTesto);
-  text("Back to single view", width - 535 * scala, yTesto);
-  text("View the Overview", width - 205 * scala, yTesto);
+  // text("Back to single view", width - 535 * scala, yTesto);
+  text("Back to single view", width - 205 * scala, yTesto);
 
   pop();
 }
@@ -324,13 +324,13 @@ function mousePressed(){
   let weaX2 = 990 * scala;
   let dentroWeaX = mouseX >= weaX1 && mouseX <= weaX2;
 
-  let backX1 = width - 660 * scala;
-  let backX2 = width - 410 * scala;
+  let backX1 = width - 330 * scala;
+  let backX2 = width - 80 * scala;
   let dentroBack = mouseX >= backX1 && mouseX <= backX2;
 
-  let ovX1 = width - 330 * scala;
-  let ovX2 = width - 80 * scala;
-  let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
+  // let ovX1 = width - 330 * scala;
+  // let ovX2 = width - 80 * scala;
+  // let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
 
   //collegamenti targhette - pagine
   //?country per trovare la pagina scelta e &continent per tornare al continente su cui si era già
@@ -350,9 +350,9 @@ function mousePressed(){
     window.location.href = "paese.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
   }
 
-  if(dentroOvX && dentroTargY){
-    window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
-  }
+  // if(dentroOvX && dentroTargY){
+  //   window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
+  // }
 
 }
 

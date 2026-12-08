@@ -24,8 +24,7 @@ function creaBottone(x, y, img, url, etichetta) {
     btn.style('z-index', '1000');
 
     if (img) {
-        const imgData = img.canvas.toDataURL();
-        btn.html(`<img src="${imgData}" style="width:100%; height:100%; object-fit:contain;">`);
+        btn.html(`<img src="${img}" style="width=100%; height=100%; display:block">`);
 
     }
 
