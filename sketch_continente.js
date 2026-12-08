@@ -101,6 +101,12 @@ async function setup() {
     continente = "Africa";
   }
 
+  //per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente la pagina già col filtro attivo:
+  if (params.filtro) {
+  filtroAttivo = decodeURIComponent(params.filtro);
+  }
+
+
   paesi = paesiContinente[continente]; //dalla lista con tutti i paesi prende quella scelta
 
   verificaDisponibilitaDati();
@@ -360,6 +366,15 @@ function disegnaVite(x, y) {
   noStroke();
 }
 
+//funzione per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente la pagina già col filtro attivo
+function impostaFiltro(nuovoFiltro) {
+  filtroAttivo = nuovoFiltro;
+  let nuovoUrl = (nuovoFiltro === "tutte")
+    ? "continente.html?continente=" + encodeURIComponent(continente)
+    : "continente.html?continente=" + encodeURIComponent(continente) + "&filtro=" + encodeURIComponent(nuovoFiltro);
+  window.history.replaceState({}, "", nuovoUrl);
+}
+
 function draw() {
   background("#461E4C");
 
@@ -473,7 +488,8 @@ function mousePressed() {
     let y = filtroYInizio + i * bottoneSpazio;
     if (mouseX > filtroX && mouseX < filtroX + bottoneW && mouseY > y && mouseY < y + bottoneH) { //controlla se si clicca su uno dei bottoni
       let scelto = valori[i];
-      filtroAttivo = (scelto === "tutte" || filtroAttivo === scelto) ? "tutte" : scelto; //se scegli all, torna a tutte
+      let filtroURL = (scelto === "tutte" || filtroAttivo === scelto) ? "tutte" : scelto; //se scegli all, torna a tutte
+      impostaFiltro(filtroURL); //sempre per far si che l'URL si condivida col filtro già attivo
       return; 
     }
   }

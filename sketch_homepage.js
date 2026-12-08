@@ -113,6 +113,13 @@ async function setup() {
   creaBottone(width - (diametroBottone * 3) - margine*2, margine, iconaDomanda, 'introduzione.html', "Rivedi l'introduzione");
 
   imgBarattolo = await loadImage("assets/barattolo.png"); //carica il png del barattolo
+
+
+  //per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente l'homepage già col filtro attivo:
+  let params = getURLParams(); //variabile che legge i parametri presenti nell'indirizzo del browser
+  if (params.filtro) { //se esiste un filtro nell'url che sto aprendo, allora lo salva in filtro attivo
+   filtroAttivo = params.filtro;
+  }
 }
 
 function preparaDatiContinenti() {
@@ -353,6 +360,15 @@ function disegnaSimboloLegenda(x, y, colore) {
   endShape();
 }
 
+//funzione per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente l'homepage già col filtro attivo
+function impostaFiltro(nuovoFiltro) {
+  filtroAttivo = nuovoFiltro;
+  //se nuovoFiltro è "tutte", l'indirizzo torna homepage.html, altrimenti se hai scelto un filtro attacca il parametro in fondo al url:
+  let nuovoUrl = (nuovoFiltro === "tutte") ? "homepage.html" : "homepage.html?filtro=" + nuovoFiltro;
+  window.history.replaceState({}, "", nuovoUrl); //comando che sostituisce l'indirizzo nella barra
+}
+
+
 function draw() {
   background("#461E4C");
 
@@ -461,26 +477,26 @@ function mousePressed() {
 
  //se si clicca su vedi tutte
   if (mouseX > titoloX && mouseX < titoloX + 86 && mouseY > yBarra && mouseY < yBarra + 30) {
-    filtroAttivo = "tutte";
+    impostaFiltro("tutte");
     return;
   }
 
 //se si clicca sulle fasce percentuali, sia scirtta 0-25% sia sul tratto della fascia corrispondente
   if (mouseY > yFasce - 5 && mouseY < yBarra + 32) {
     if (mouseX > titoloX + 100 && mouseX < titoloX + 250) {
-      filtroAttivo = (filtroAttivo === "0-25%") ? "tutte" : "0-25%";
+      impostaFiltro(filtroAttivo === "0-25%" ? "tutte" : "0-25%");
       return;
     }
     if (mouseX > titoloX + 250 && mouseX < titoloX + 420) {
-      filtroAttivo = (filtroAttivo === "26-50%") ? "tutte" : "26-50%";
+      impostaFiltro(filtroAttivo === "26-50%" ? "tutte" : "26-50%");
       return;
     }
     if (mouseX > titoloX + 420 && mouseX < titoloX + 575) {
-      filtroAttivo = (filtroAttivo === "50+%") ? "tutte" : "50+%";
+      impostaFiltro(filtroAttivo === "50+%" ? "tutte" : "50+%");
       return;
     }
     if (mouseX > titoloX + 575 && mouseX < titoloX + 660) {
-      filtroAttivo = (filtroAttivo === "No Data") ? "tutte" : "No Data";
+      impostaFiltro(filtroAttivo === "No Data" ? "tutte" : "No Data");
       return;
     }
   }
