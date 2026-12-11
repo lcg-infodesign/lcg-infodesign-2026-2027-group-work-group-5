@@ -1,11 +1,20 @@
 //è un file di sole funzioni, non uno sketch autonomo. non ha setup e draw perché non viene eseguito da solo
 
+let coloriBiglie = {
+  noData: "#ABB0A8",
+  fascia0_25: "#84976F",
+  fascia26_50: "#508272",
+  fascia51_100: "#1C5151",
+  ragazze18: "#D68A99",
+  ragazze15: "#C9B6D9",
+  ragazzi: "#9B4748"
+}
 
 function coloreSfondoDaPercentuale(pct18) { //sceglie il colore di sfondo della biglia in base alla percentuale pct18
-  if (!Number.isFinite(pct18)) return "#8F8591"; //se la percentuale non è un numero valido, da grigio
-  else if (pct18 <= 25) return "#709C7E"; //se è meno di 25 un colore
-  else if (pct18 <= 50) return "#789AB8"; //se è meno di 50 un altro colore
-  else return "#4A5899"; //sennò un altro colore
+  if (!Number.isFinite(pct18)) return coloriBiglie.noData; //se la percentuale non è un numero valido, da grigio prendendo il colore dalle variabili all'inizio
+  else if (pct18 <= 25) return coloriBiglie.fascia0_25; //se è meno di 25 un colore
+  else if (pct18 <= 50) return coloriBiglie.fascia26_50; //se è meno di 50 un altro colore
+  else return coloriBiglie.fascia51_100; //sennò un altro colore
   // usa RETURN perchè cosi nel momento in cui identifica la percentuale e quindi assegna un colore la funzione si ferma
 }
 
@@ -208,9 +217,9 @@ function disegnaBigliaIllustrata(dati, cx, cy, diametro, coloreSfondo, coloreFas
 
   // se coloreSfondo non è una stringa/colore valido (es. se viene passato un oggetto o undefined), usa dati.coloreSfondo
   let sfondo = (typeof coloreSfondo === "string") ? coloreSfondo : dati.coloreSfondo;
-  let fascia = (typeof coloreFascia === "string") ? coloreFascia : "#EF8D77";
-  let under15 = (typeof coloreUnder15 === "string") ? coloreUnder15 : "#F3B89C";
-  let maschi = (typeof coloreMaschi === "string") ? coloreMaschi:"#C49E4B";
+  let fascia = (typeof coloreFascia === "string") ? coloreFascia : coloriBiglie.ragazze18;
+  let under15 = (typeof coloreUnder15 === "string") ? coloreUnder15 : coloriBiglie.ragazze15;
+  let maschi = (typeof coloreMaschi === "string") ? coloreMaschi: coloriBiglie.ragazzi;
   let scala = diametro / (dati.R * 2);
 
   push();

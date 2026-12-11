@@ -9,13 +9,34 @@ let xAfrica, xAmerica, xAsia, xEuropa, xOceania; //variabili per la posizione su
 let yBarattoli; //la variabile y è unica perchè i barattoli sono tutti alla stessa altezza
 
 let filtroAttivo = "tutte"; //così di base parte in modo che siano tutti visibili
-// colori biglie in corrispondenza alla fascia di età
-let coloreRagazze18 = "#EF8D77";
-let coloreRagazze15 = "#EEB9A0";
-let coloreRagazzi = "#FFDF6B";
+
+// fasce di percentuali per le pillole del filtra
+let fasce = [
+  { id: "No Data", colore: coloriBiglie.noData },
+  { id: "0-25%", colore: coloriBiglie.fascia0_25 },
+  { id: "26-50%", colore: coloriBiglie.fascia26_50 },
+  { id: "50+%", colore: coloriBiglie.fascia51_100 }
+];
+
+let larghezzaPillola = 128;
+let altezzaPillola = 26;
+let spazioPillole = 12; //spazio tra una pillola e l'altra
+let yEtichettaFiltro = 100; //per la scritta child marriage rate
+let yPillole = 128;
+
+//legenda dei motivi sulle biglie
+let yTitoloLegenda = 190; //titolo
+let yVociLegenda = 216; //le tre voci della elgenda
+
+
+// colori biglie in corrispondenza alla fascia di età + prende il colore dalla variabile di biglie overview
+let coloreRagazze18 = coloriBiglie.ragazze18;
+let coloreRagazze15 = coloriBiglie.ragazze15;
+let coloreRagazzi = coloriBiglie.ragazzi;
 
 let yRipiano; //altezza del ripiano
-let coloreMobile = "#7D6680"; //colore del frontale del mobile
+let coloreMobile = "#55300E"; //colore del frontale del mobile
+let coloreripiano = "#7A5428"; //colore ripiano di appoggio vasi
 let spessoreRipiano = 16; //spessore del piano d'appoggio
 let altezzaMobile = 80; //altezza del frontale sotto il ripiano
 
@@ -112,13 +133,19 @@ async function setup() {
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
   creaBottone(width - (diametroBottone * 3) - margine*2, margine, iconaDomanda, 'introduzione.html', "Rivedi l'introduzione");
 
+  //barra di ricerca
+  let xRicerca = margine + (diametroBottone * 2 + margine / 2) + margine //parte dopo lo spazio di due bottoni per simmetria
+  let larghezzaRicerca = width - xRicerca - (diametroBottone * 3 + margine * 2) - margine;
+
+  ricercaPaesi(xRicerca, margine, larghezzaRicerca, paesiContinente);
+
   imgBarattolo = await loadImage("assets/barattolo.png"); //carica il png del barattolo
 
 
   //per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente l'homepage già col filtro attivo:
   let params = getURLParams(); //variabile che legge i parametri presenti nell'indirizzo del browser
   if (params.filtro) { //se esiste un filtro nell'url che sto aprendo, allora lo salva in filtro attivo
-   filtroAttivo = params.filtro;
+   filtroAttivo = decodeURIComponent(params.filtro);
   }
 }
 
@@ -194,20 +221,20 @@ function disegnaBiglieNelBarattolo(nomeContinente, xBox, yBox) {
         by,
         diametro,
         coloreSfondoDaPercentuale(datiBiglie[paese].pct18),
-        "#EF8D77",
-        "#EEB9A0",
-        "#C49E4B"
+        coloreRagazze18,
+        coloreRagazze15,
+        coloreRagazzi
       );
     } else {
       noStroke();
-      fill(120); // pallino grigio non cliccabile
+      fill(coloriBiglie.noData); // pallino grigio non cliccabile
       circle(bx, by, diametro); //sennò cerchio grigio
     }
 
     //se c'è un filtro attivo e questa biglia NON fa parte della fascia scelta,si spegne
     if (!bigliaCorrispondeAlFiltro(paese)) {
       noStroke();
-      fill(255, 252, 242, 165); 
+      fill(70, 30, 76, 170); 
       circle(bx, by, diametro + 1); //disegno un cerchio sopra la biglia con le stesse coordinate in modo che la renda spenta
     }
   }
@@ -215,18 +242,17 @@ function disegnaBiglieNelBarattolo(nomeContinente, xBox, yBox) {
 
 //disegno ripiano
 function disegnaRipiano() {
-  //frontale ripiano
+
   noStroke();
+
+  //frontale ripiano
   fill(coloreMobile);
   rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio 
 
   //piano d'appoggio
-  fill(200, 180, 205, 170);
+  fill(coloreripiano);
   rect(0, yRipiano, width, spessoreRipiano);
-
-  //ombra sotto il ripiano
-  fill(70, 30, 76, 90);
-  rect(0, yRipiano + spessoreRipiano, width, 4);
+  
 }
 
 
@@ -306,139 +332,125 @@ function disegnaVite(x, y) {
   noStroke();
 }
 
-//legenda
+//legenda marble drawing
 function disegnaLegenda() {
-  let larghezzaLegenda = 130;
-  let altezzaLegenda = 115;
-  let margine = max(40, xAfrica); 
-  let xL = width - margine - larghezzaLegenda; 
-  let yL = 80;
+  let x = max(margine, xAfrica); //allineata alle pillole sopra
 
-  //riquadro di sfondo trasparente
   noStroke();
-  fill(255, 252, 242, 35);
-  rect(xL, yL, larghezzaLegenda, altezzaLegenda, 14);
-
-  //titolo
   fill("#FFFCF2");
   textAlign(LEFT, TOP);
-  textStyle(NORMAL);
-  textSize(12);
-  text("Marble drawing:", xL + 14, yL + 12);
+  textSize(13);
+  text("Marble drawing:", x, yTitoloLegenda);
 
-  let voci = ["Girls under 18", "Girls under 15", "Boys under 18"]; // colori corrispondenti alle fasce di età
-  let colori = [coloreRagazze18, coloreRagazze15, coloreRagazzi];
+  let voci = ["Girls under 18", "Girls under 15", "Boys under 18"];
+  let colori = [coloreRagazze18, coloreRagazze15, coloreRagazzi]; //sempre i colori presi dall'inizio
 
-  for (let i = 0; i < voci.length; i++) { //scorro le tre voci della legenda
-    let yVoce = yL + 44 + i * 24; // ogni voce 24px in basso alla precedente
-    
-    //disegno cerchio con linea ondulata del colore corrispondente
-    disegnaSimboloLegenda(xL + 24, yVoce, colori[i]);
+  for (let i = 0; i < voci.length; i++) {
+    disegnaSimboloLegenda(x + 12, yVociLegenda, colori[i]); //onda colorata
 
     noStroke();
     fill("#FFFCF2");
     textAlign(LEFT, CENTER);
-    textSize(11);
-    text(voci[i], xL + 40, yVoce);
+    textSize(13);
+    text(voci[i], x + 32, yVociLegenda); //testo dell'onda colorata
+
+    //la voce accanto parte dove finisce quella prima con lo spazio
+    x = x + 32 + textWidth(voci[i]) + 26;
   }
 }
 
 //piccolo cerchio con dentro la linea ondulata del colore corrispondente
 function disegnaSimboloLegenda(x, y, colore) {
-  stroke(255, 252, 242, 120);
-  strokeWeight(1);
-  fill(255, 252, 242, 40);
-  circle(x, y, 20);
-
   noFill();
   stroke(colore);
-  strokeWeight(2);
+  strokeWeight(3);
   beginShape();
-  for (let t = -7; t <= 7; t++) { //la linea ondulata la faccio con il seno
-    vertex(x + t, y + sin(t * 0.6) * 3);
+  
+  for (let t = -11; t <= 11; t++) {
+    vertex(x + t, y + sin(t * 0.3) * 2.5);
   }
   endShape();
 }
+
 
 //funzione per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente l'homepage già col filtro attivo
 function impostaFiltro(nuovoFiltro) {
   filtroAttivo = nuovoFiltro;
   //se nuovoFiltro è "tutte", l'indirizzo torna homepage.html, altrimenti se hai scelto un filtro attacca il parametro in fondo al url:
-  let nuovoUrl = (nuovoFiltro === "tutte") ? "homepage.html" : "homepage.html?filtro=" + nuovoFiltro;
+  let nuovoUrl = (nuovoFiltro === "tutte") ? "homepage.html" : "homepage.html?filtro=" + encodeURIComponent(nuovoFiltro);
   window.history.replaceState({}, "", nuovoUrl); //comando che sostituisce l'indirizzo nella barra
 }
 
+//scritta child marriage rate e le pillole del filtra
+function disegnaFiltro() {
+
+  let xInizio = max(margine, xAfrica); //è allineata al primo barattolo
+  pillolaSotto = -1; //ad ogni frame riparte da "nessuna"
+
+  noStroke();
+  fill("#FFFCF2");
+  textAlign(LEFT, TOP);
+  textStyle(NORMAL);
+  textSize(17);
+  text("Child marriage rate:", xInizio, yEtichettaFiltro);
+
+  for (let i = 0; i < fasce.length; i++) {
+    let x = xInizio + i * (larghezzaPillola + spazioPillole); //x della pillola
+    let r = altezzaPillola / 2; //rounded corners del 50% così è tonda
+
+  stroke(255, 252, 242, 110);
+  strokeWeight(1);
+  fill(fasce[i].colore); //colori presi dalle variabili in alto
+  rect(x, yPillole, larghezzaPillola, altezzaPillola, r);
+  
+
+  //hover che schiarisce la pillola su cui si è sopra
+  if (mouseX > x && mouseX < x + larghezzaPillola && mouseY > yPillole && mouseY < yPillole + altezzaPillola) {
+    pillolaSotto = i;
+    noStroke();
+    fill(255, 252, 242, 35);
+    rect(x, yPillole, larghezzaPillola, altezzaPillola, r);
+  }
+
+  //pillola selezionata prende un anello esterno più chiaro
+  if (filtroAttivo === fasce[i].id) {
+    noFill();
+    stroke("#FFFCF2");
+    strokeWeight(1.5);
+    rect(x-4, yPillole - 4, larghezzaPillola + 8, altezzaPillola + 8, r + 4);
+  }
+
+  //testo dentro la pillola
+  noStroke();
+  fill("#FFFCF2");
+  textAlign(CENTER, CENTER);
+  textSize(14);
+  text(fasce[i].id, x + larghezzaPillola / 2, yPillole + altezzaPillola / 2);
+
+  }
+}
 
 function draw() {
   background("#461E4C");
 
-
-  let titoloX = xAfrica; //coordinata x del titolo (allineata al baratotlo)
-
-  noStroke();
-  fill("#F6D48B");
-  textAlign(LEFT, TOP);
-  textStyle(BOLD);
-  textSize(44);
-  text("The truth is...", titoloX, 22);
-
-  fill("#FFFCF2");
-  textSize(18);
-  text("Child marriages rate:", titoloX, 80);
-
-  let yFasce = 110;
-  let yBarra = 138;
-
-  //etichette
-  textSize(16);
-  fill(filtroAttivo === "0-25%" ? "#F6D48B" : "#FFFCF2"); //se il filtro attivo è tra 0 e 25, allora il color panna diventa giallino
-  text("0-25%", titoloX + 105, yFasce);
-
-  fill(filtroAttivo === "26-50%" ? "#F6D48B" : "#FFFCF2");
-  text("26-50%", titoloX + 265, yFasce);
-
-  fill(filtroAttivo === "50+%" ? "#F6D48B" : "#FFFCF2");
-  text("50+%", titoloX + 435, yFasce);
-
-  fill(filtroAttivo === "No Data" ? "#F6D48B" : "#FFFCF2");
-  text("No Data", titoloX + 585, yFasce);
-
-  //bottone per vedere tutti i filtri attivi
-  if (filtroAttivo === "tutte") {
-    fill("#FFFCF2");
-    noStroke();
-  } else {
-    noFill();
-    stroke("#FFFCF2");
-    strokeWeight(1.5); //se il bottone è attivato, allora non ha sfondo, se invece è attivato ha sfondo
-  }
-  rect(titoloX, yBarra, 86, 30, 15);
-
-  noStroke();
-  fill(filtroAttivo === "tutte" ? "#461E4C" : "#FFFCF2");
-  textAlign(CENTER, CENTER);
-  textSize(14);
-  text("View All", titoloX + 43, yBarra + 15);
-
-  //barra percentuali
-  noStroke();
-  fill("#7FA38B");
-  rect(titoloX + 102, yBarra + 3, 540, 24, 12);
-
-  //pallino bianco
-  let xPallino = titoloX + 114; //se è tutte le opzioni oppure tra 0 e 25
-  if (filtroAttivo === "26-50%") xPallino = titoloX + 285; //se è nella seconda fascia
-  if (filtroAttivo === "50+%") xPallino = titoloX + 450; //se è nella terza fascia
-  if (filtroAttivo === "No Data") xPallino = titoloX + 605; //se è a no data
-
-  fill("#FFFCF2");
-  circle(xPallino, yBarra + 15, 20);
+  //pillole filtro
+  disegnaFiltro();
 
   //legenda a destra
   disegnaLegenda();
 
   //ripiano
   disegnaRipiano();
+
+  //capire su quale barattolo è il mouse per scurire gli altri quando si fa hover con il mouse
+  let barattoloHover = ""; //per ora nessuno
+  if (mouseX > xAfrica && mouseX < xAfrica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Africa";
+  if (mouseX > xAmerica && mouseX < xAmerica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "America";
+  if (mouseX > xAsia && mouseX < xAsia + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Asia";
+  if (mouseX > xEuropa && mouseX < xEuropa + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Europa";
+  if (mouseX > xOceania && mouseX < xOceania + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Oceania";
+  
+  tint(255, 210) //per rendere i barattoli trasparenti più fedeli possibile al mockup
   
   //barattolo Africa
   disegnaBiglieNelBarattolo("Africa",xAfrica, yBarattoli);
@@ -460,6 +472,18 @@ function draw() {
   disegnaBiglieNelBarattolo("Oceania", xOceania, yBarattoli);
   image(imgBarattolo, xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
+  noTint(); //toglie la trasparenza
+
+  //scurire i barattoli su cui non si sta facendo hover
+  if (barattoloHover !== "") {
+    tint(0, 0, 0, 150);
+    if (barattoloHover !== "Africa") image(imgBarattolo, xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
+    if (barattoloHover !== "America") image(imgBarattolo, xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
+    if (barattoloHover !== "Asia") image(imgBarattolo, xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
+    if (barattoloHover !== "Europa") image(imgBarattolo, xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
+    if (barattoloHover !== "Oceania") image(imgBarattolo, xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
+  noTint();
+  }
 
   //targhette con i nomi dei continenti, centrate sotto ogni barattolo
   disegnaTarghetta("Africa", xAfrica + larghezzaBarattolo / 2);
@@ -468,37 +492,23 @@ function draw() {
   disegnaTarghetta("Europe", xEuropa + larghezzaBarattolo / 2);
   disegnaTarghetta("Oceania", xOceania + larghezzaBarattolo / 2);
 
+  if (pillolaSotto !== -1 || barattoloHover !=="") cursor(HAND); //per mostrare la manina in entrambi i casi ho messo ||
+  else cursor(ARROW) //mette la manina se si sta passando con il mouse sul bottone cliccabile del filtro o sul barattolo
+
 }
 
 function mousePressed() {
-  let titoloX = xAfrica;
-  let yFasce = 110;
-  let yBarra = 138;
 
- //se si clicca su vedi tutte
-  if (mouseX > titoloX && mouseX < titoloX + 86 && mouseY > yBarra && mouseY < yBarra + 30) {
-    impostaFiltro("tutte");
+  if (mouseSuRicerca) return; //se si clicca sulla barra o su un suggerimento non prende ciò che sta sotto
+
+  //il clic sulla pillola attiva quella fascia, ma se era già attiva, torna la visione di insieme
+  if (pillolaSotto !== -1) {
+    if (filtroAttivo === fasce[pillolaSotto].id) {
+      impostaFiltro("tutte");
+    } else {
+      impostaFiltro(fasce[pillolaSotto].id);
+    }
     return;
-  }
-
-//se si clicca sulle fasce percentuali, sia scirtta 0-25% sia sul tratto della fascia corrispondente
-  if (mouseY > yFasce - 5 && mouseY < yBarra + 32) {
-    if (mouseX > titoloX + 100 && mouseX < titoloX + 250) {
-      impostaFiltro(filtroAttivo === "0-25%" ? "tutte" : "0-25%");
-      return;
-    }
-    if (mouseX > titoloX + 250 && mouseX < titoloX + 420) {
-      impostaFiltro(filtroAttivo === "26-50%" ? "tutte" : "26-50%");
-      return;
-    }
-    if (mouseX > titoloX + 420 && mouseX < titoloX + 575) {
-      impostaFiltro(filtroAttivo === "50+%" ? "tutte" : "50+%");
-      return;
-    }
-    if (mouseX > titoloX + 575 && mouseX < titoloX + 660) {
-      impostaFiltro(filtroAttivo === "No Data" ? "tutte" : "No Data");
-      return;
-    }
   }
 
   //clic sui barattoli per aprire la pagina del continente

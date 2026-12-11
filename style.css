@@ -55,6 +55,7 @@ canvas {
   background-color: #461E4C;
   border: 1px solid #FFFCF2;
   border-radius: 20px;
+  scrollbar-color: rgba(255, 252, 242, 0.4) transparent;
 }
 
 #suggerimenti div {
