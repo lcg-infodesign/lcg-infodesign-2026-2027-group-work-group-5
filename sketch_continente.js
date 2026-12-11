@@ -62,18 +62,40 @@ let spazioY = 115;
 let hoveredCountry; //chiamo la variabile vuota del paese su cui va il mouse
 let filtroAttivo="tutte" //faccio si che di base si apra con tutti i filtri selezionati al'inizio
 
-//ripiano
+// fasce di percentuali per le pillole del filtro
+let fasce = [
+  { id: "No Data", colore: coloriBiglie.noData },
+  { id: "0-25%", colore: coloriBiglie.fascia0_25 },
+  { id: "26-50%", colore: coloriBiglie.fascia26_50 },
+  { id: "50+%", colore: coloriBiglie.fascia51_100 }
+];
+
+let filtroX = 140;
+let filtroYInizio = 225;
+let larghezzaPillola = 128;
+let altezzaPillola = 26;
+let spazioPillole = 10;
+let pillolaSotto = -1; //ricorda su quale pillola passa il mouse
+
+// colori biglie
+let coloreRagazze18 = coloriBiglie.ragazze18;
+let coloreRagazze15 = coloriBiglie.ragazze15;
+let coloreRagazzi = coloriBiglie.ragazzi;
+
+// ripiano
 let yRipiano; //altezza del ripiano
-let coloreMobile = "#7D6680"; //colore del frontale del mobile
+let coloreMobile = "#55300E";
+let coloreripiano = "#7A5428"; 
 let spessoreRipiano = 16; //spessore del piano d'appoggio
 let altezzaMobile = 80; //altezza del frontale sotto il ripiano
 
-//coordinate bottoni filtro a sinistra
-let filtroX = 140;
-let filtroYInizio = 195;
-let bottoneW = 78;
-let bottoneH = 26;
-let bottoneSpazio = 32;
+// toggle 
+let modalitaVista = "biglie"; //variabile che dice se siamo su biglie o overview (all'inizio è biglie)
+let toggleHover = false; //variabile del mousehover, inizialmente falsa
+
+//posizione nome paese a destra all'hover
+let xInfoPaese;
+let yInfoPaese = 220;
 
 let imgBarattolo;
 
@@ -123,6 +145,11 @@ async function setup() {
   let larghezzaRicerca = width - xRicerca - (diametroBottone * 2 + margine * 3/2) - margine;
   
   ricercaPaesi(xRicerca, margine, larghezzaRicerca, paesiContinente);
+
+  //devo far diventare home.svg un'immagine (non una stringa)per disegnarla dentro il toggle
+  iconaHome = await loadImage("assets/icone/home.svg");
+
+  aggiornaPosizioneInfoPaese();
 }
 
 //ciclo che scorre uno alla volta tutti i paesi dell'array paesi 
@@ -162,7 +189,7 @@ function verificaDisponibilitaDati() {
 }
 
 //se il paese deve stare acceso (perche con hover)
-    function restaAccesa(paese){
+function restaAccesa(paese){
       if (filtroAttivo ==="tutte") return true;
 
       let haDati = paesiConDati[paese]&& datiBiglie[paese]&&Number.isFinite(datiBiglie[paese].pct18);
@@ -175,102 +202,114 @@ function verificaDisponibilitaDati() {
     if (filtroAttivo=== "26-50%") return p>25 &&p <=50;
     if (filtroAttivo==="50+%") return p>50;
     return true; //p viene salvato nella function datibigliepaesi, e si attiva solo se sta nella determinata fascia
+}
+
+function disegnaSimboloLegenda(x, y, colore) { //disegna la linea ondulata della legenda
+  noFill();
+  stroke(colore);
+  strokeWeight(3);
+  beginShape();
+  for (let t = -11; t <= 11; t++) {
+    vertex(x + t, y + sin(t * 0.3) * 2.5);
   }
+  endShape();
+}
 
-    //bottoni 
-    function disegnaSinistra(){
-      noStroke();
-      fill("#FFFCF2");
-      textAlign(LEFT, TOP);
-      textSize(14);
-      text("Child marriages rate:", filtroX, filtroYInizio-26);
 
-      let opzioni =["0-25%", "26-50%", "50+%", "No Data", "All"]
-      let valori = ["0-25%", "26-50%", "50+%", "No Data", "All"] //opzioni è la scritta sul bottone, valori è ciò a cui associamo nel codice
-        for (let i = 0; i < opzioni.length; i++) {
-          let y = filtroYInizio + i * bottoneSpazio; //mette ogni bottone uno sotto l’altro (spostandosi tenendo conto dello spazio tra essi)
-          let scelto = (filtroAttivo === valori[i]); //è true solo per il bottone che corrisponde al filtro attivo in quel momento, quindi si colora
-            if (scelto) { //se il bottone è scelto, cambia il colore
+function disegnaSinistra(){
+  pillolaSotto = -1;
 
-      fill("#F6D48B");
-      noStroke();
-      } else {
-      fill("#461E4C");
-      stroke("#FFFCF2");
-      strokeWeight(1);
-      }
-      rect(filtroX, y, bottoneW, bottoneH, 6);
-
-      noStroke();
-      fill(scelto ? "#461E4C" : "#FFFCF2");
-      textAlign(CENTER, CENTER);
-      textSize(12);
-      text(opzioni[i], filtroX + bottoneW / 2, y + bottoneH / 2);
-     }
-    
-//legenda
-  let yLegenda = filtroYInizio + opzioni.length * bottoneSpazio + 16;
+  //scritta
   noStroke();
   fill("#FFFCF2");
   textAlign(LEFT, TOP);
-  textSize(14);
-  text("Marble drawing:", filtroX, yLegenda);
+  textStyle(NORMAL);
+  textSize(16);
+  text("Child marriages rate:", filtroX, filtroYInizio - 30);
 
-  textAlign(LEFT, CENTER);
-  textSize(12);
+  //diesgno bottoni filtro
+  for (let i = 0; i < fasce.length; i++) { //scorre tutte le 4 fasce delle pillole
+    let y = filtroYInizio + i * (altezzaPillola + spazioPillole); //ogni pillola scende di un'altezza più lo spazio tra una e l'altrs
+    let r = altezzaPillola / 2; //per fare i lati arrotondati
+    let isHover = mouseX > filtroX && mouseX < filtroX + larghezzaPillola && mouseY > y && mouseY < y + altezzaPillola; //controlla se mouseX e mouseY sono dentro il rettangolo della pillola
 
-  //primo pallino
-  fill("#EF8D77");
-  circle(filtroX + 7, yLegenda + 32, 11);
-  fill("#FFFCF2");
-  text("Girls under 18", filtroX + 20, yLegenda + 32);
+    stroke(255, 252, 242, 110);
+    strokeWeight(1);
+    fill(fasce[i].colore); //bordo
+    rect(filtroX, y, larghezzaPillola, altezzaPillola, r);
 
-  //secondo pallino
-  fill("#EEB9A0");
-  circle(filtroX + 7, yLegenda + 54, 11);
-  fill("#FFFCF2");
-  text("Girls under 15", filtroX + 20, yLegenda + 54);
+    //se isHover è vero salva pillolaSotto = i, così mousePressed sa quale pillola è stata cliccata + la fa più chiara
+    if (isHover) {
+      pillolaSotto = i;
+      noStroke();
+      fill(255, 252, 242, 35);
+      rect(filtroX, y, larghezzaPillola, altezzaPillola, r);
+    }
 
-  //terzo pallino
-  fill("#FFDF6B");
-  circle(filtroX + 7, yLegenda + 76, 11);
-  fill("#FFFCF2");
-  text("Boys under 18", filtroX + 20, yLegenda + 76);
+    //disegna un secondo rettangolo più largo con solo il bordo chiaro per evidenziare il filtro attivo
+    if (filtroAttivo === fasce[i].id) {
+      noFill();
+      stroke("#FFFCF2");
+      strokeWeight(1.5);
+      rect(filtroX - 4, y - 4, larghezzaPillola + 8, altezzaPillola + 8, r + 4);
+    }
 
+    noStroke();
+    fill("#FFFCF2");
+    textAlign(CENTER, CENTER);
+    textSize(13);
+    //fasce[i].id scrive al centro della pillola il nome della fascia 
+    text(fasce[i].id, filtroX + larghezzaPillola / 2, y + altezzaPillola / 2);
+  }
+
+  if (modalitaVista === "biglie") {
+   // legenda con onde colorate
+   let yLegenda = filtroYInizio + fasce.length * (altezzaPillola + spazioPillole) + 24;
+   noStroke();
+   fill("#FFFCF2");
+   textAlign(LEFT, TOP);
+   textSize(14);
+   text("Marble drawing:", filtroX, yLegenda);
+
+   let voci = ["Girls under 18", "Girls under 15", "Boys under 18"];
+   let colori = [coloreRagazze18, coloreRagazze15, coloreRagazzi];
+
+   for (let i = 0; i < voci.length; i++) {
+    let yVoce = yLegenda + 32 + i * 24;
+    disegnaSimboloLegenda(filtroX + 11, yVoce, colori[i]);
+
+    noStroke();
+    fill("#FFFCF2");
+    textAlign(LEFT, CENTER);
+    textSize(13);
+    text(voci[i], filtroX + 28, yVoce);
+    }
+  }
 }
-    
+
 
 //disegna a destra il nome del paese e le percentuali quando passi sopra una biglia con dati
-function disegnaPannelloDestra(xDestra, yDestra) {
-  if (!hoveredCountry || !datiBiglie[hoveredCountry]) return; //funziona solo se il mouse ci passa sopra
-
-  let d = datiBiglie[hoveredCountry]; //la funzione datibiglije riceve il paese su cui si passa sopra
+function disegnaPannelloDestra(xInfoPaese, yInfoPaese) {
+  if (!hoveredCountry) return; //funziona solo se il mouse ci passa sopra
 
   noStroke(); //nome del paese
   fill("#FFFCF2");
   textAlign(LEFT, TOP);
   textSize(28);
-  text(hoveredCountry, xDestra, yDestra);
+  text(hoveredCountry, xInfoPaese, yInfoPaese);
 
+  let d = datiBiglie[hoveredCountry]; //la funzione datibiglije riceve il paese su cui si passa sopra
+  if (!d) {
+    textSize(14);
+    fill("#FFFCF2");
+    text("No data", xInfoPaese, yInfoPaese + 45);
+    return;
+  }
 
   textSize(14);
-
-  fill("#EF8D77");
-  circle(xDestra + 7, yDestra + 52, 11);
   fill("#FFFCF2");
-  text("Child marriage for girls under 18: " + d.pct18 + "%", xDestra + 20, yDestra + 45);
+  text("Click on the marble to see more", xInfoPaese, yInfoPaese + 45);
 
-  fill("#EEB9A0");
-  circle(xDestra + 7, yDestra + 78, 11);
-  fill("#FFFCF2");
-  let t15 = Number.isFinite(d.pct15) ? d.pct15 + "%" : "No data";
-  text("Child marriage for girls under 15: " + t15, xDestra + 20, yDestra + 71);
-
-  fill("#E2B159");
-  circle(xDestra + 7, yDestra + 104, 11);
-  fill("#FFFCF2");
-  let tBoys = Number.isFinite(d.pctMaschi) ? d.pctMaschi + "%" : "No data";
-  text("Child marriage for boys under 18: " + tBoys, xDestra + 20, yDestra + 97);
 }
 
 //disegno ripiano
@@ -280,13 +319,77 @@ function disegnaRipiano() {
   fill(coloreMobile);
   rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio 
 
-  //piano d'appoggio
-  fill(200, 180, 205, 170);
+  // piano d'appoggio
+  fill(coloreripiano);
   rect(0, yRipiano, width, spessoreRipiano);
+}
 
-  //ombra sotto il ripiano
-  fill(70, 30, 76, 90);
-  rect(0, yRipiano + spessoreRipiano, width, 4);
+
+function disegnaToggleVista() {
+  let wToggle = 156; //larghezza
+  let hToggle = 44; //altezza
+  let xToggle = width - filtroX - wToggle; //allinea il lato destro del toggle alla stessa distanza dal bordo destro che filtroX ha dal bordo sinistro
+  let yToggle = yRipiano + spessoreRipiano + (altezzaMobile - hToggle) / 2; //centra verticalmente il toggle dentro la fascia del mobile
+
+  toggleHover = mouseX > xToggle && mouseX < xToggle + wToggle && mouseY > yToggle && mouseY < yToggle + hToggle; //diventa true se il cursore è dentro quel rettangolo
+
+  // disegna pillola esterna con bordo chiaro
+  fill(62, 22, 68);
+  stroke("#FFFCF2");
+  strokeWeight(1.2);
+  rect(xToggle, yToggle, wToggle, hToggle, hToggle / 2);
+
+  let diametroCerchio = hToggle - 4;
+  let cyToggle = yToggle + hToggle / 2; //altezza dei cerchi dentro la pillola
+  let cxSinistro = xToggle + hToggle / 2; //centro orizzontale del cerchio a sx
+  let cxDestro = xToggle + wToggle - hToggle / 2; // e del cerchio a dx
+
+  let isBiglie = (modalitaVista === "biglie"); //isBiglie vale true quando modalitaVista è "biglie", e false quando è "barre"
+
+  // cerchio sinistro
+  if (isBiglie) {
+    fill("#FFFCF2"); //se il cerchio è attivo è chiaro...
+    stroke("#FFFCF2");
+    strokeWeight(1.5);
+  } else {
+    fill(62, 22, 68); //...altrimenti è scuro
+    stroke("#FFFCF2");
+    strokeWeight(1.2);
+  }
+  circle(cxSinistro, cyToggle, diametroCerchio);
+
+  //cerchio destro 
+  if (!isBiglie) {
+    fill("#FFFCF2");
+    stroke("#FFFCF2");
+    strokeWeight(1.5);
+  } else {
+    fill(62, 22, 68);
+    stroke("#FFFCF2");
+    strokeWeight(1.2);
+  }
+  circle(cxDestro, cyToggle, diametroCerchio);
+
+  // icona sinistra barattolo
+  let latoIcona = diametroCerchio - 12;
+  if (iconaHome && iconaHome.width > 0) {
+    push();
+    imageMode(CENTER);
+    if (!isBiglie) {
+      tint("#FFFCF2");
+    } else {
+      noTint();
+    }
+    image(iconaHome, cxSinistro, cyToggle, latoIcona, latoIcona);
+    pop();
+  }
+
+  // icona destra barre
+  stroke(isBiglie ? "#FFFCF2" : "#461E4C"); //il colore cambia in base a isBiglie
+  strokeWeight(2.5);
+  line(cxDestro - 7, cyToggle + 6, cxDestro - 7, cyToggle - 1);
+  line(cxDestro, cyToggle + 6, cxDestro, cyToggle - 6);
+  line(cxDestro + 7, cyToggle + 6, cxDestro + 7, cyToggle + 2);
 }
 
 
@@ -375,6 +478,133 @@ function impostaFiltro(nuovoFiltro) {
   window.history.replaceState({}, "", nuovoUrl);
 }
 
+function aggiornaPosizioneInfoPaese() {
+  let larghezzaBoxRif = 343 * 1.17;
+  let boxXRif = (width - larghezzaBoxRif) / 2;
+  xInfoPaese = min(width - 350, boxXRif + larghezzaBoxRif + 60);
+  yInfoPaese = 220;
+}
+
+
+function disegnaBarreContinente() {
+  let listaBarre = [];
+  //controlla se per il paese esistono dati per pct18 salvando il valore, altrimenti salva null
+  for (let i = 0; i < paesi.length; i++) {
+    let nomePaese = paesi[i];
+    let haDati = paesiConDati[nomePaese] && datiBiglie[nomePaese] && Number.isFinite(datiBiglie[nomePaese].pct18);
+    listaBarre.push({  //riempie l'array
+      paese: nomePaese,
+      valore: haDati ? datiBiglie[nomePaese].pct18 : null
+    });
+  }
+
+  listaBarre.sort(function(a, b) { //ordina i paesi dal valore più alto a quello più basso
+    let va = (a.valore === null) ? -1 : a.valore; //assegna -1 ai paesi null così rimangono ultimi
+    let vb = (b.valore === null) ? -1 : b.valore;
+    return vb - va;
+  });
+
+
+  let staccoTavolo = 10; //quanto le barre sono distanti dal tavolo
+  let yBase = yRipiano - staccoTavolo;
+
+  let xSinistra = filtroX + larghezzaPillola + 65;
+  let xDestraGrafico = width - 195;
+  let larghezzaGrafico = max(260, xDestraGrafico - xSinistra);
+  let limiteAlto = 120;
+  let altezzaMaxBarra = max(200, yBase - limiteAlto);
+
+  let passo = larghezzaGrafico / max(1, listaBarre.length); //divide lo spazio orizzontale per il numero di paesi del continente
+  let larghezzaBarra = max(4.5, min(12, passo * 0.42));
+
+
+  hoveredCountry = null;
+  
+  //calcola dove mettere orizzontalmente ciascuna barra, paese per paese:
+  for (let i = 0; i < listaBarre.length; i++) {
+    let item = listaBarre[i];
+    let xCentro = xSinistra + i * passo + passo / 2; //centro della barra di ciascun paese
+    let xBarra = xCentro - larghezzaBarra / 2; //trova l'angolo in alto a sx della barra (per avere il punto di partenza di rect)
+
+    let haValore = (item.valore !== null);
+    let hBarra = 0;
+    if (haValore) {
+      //calcola quanto pesa il valore della percentuale del paese rispetto a 80% (con un tetto massimo di 1, cioè il 100% dell'altezza disponibile)
+      let proporzione = min(1, item.valore / 80);
+      //se il valore è maggiore di 0 rimangono un minimo di 6px così non sparisce, se è 0 lascia 2px
+      hBarra = (item.valore > 0) ? max(6, proporzione * altezzaMaxBarra) : 2;
+    }
+
+    let yBarra = yBase - hBarra; //trova la y del bordo superiore della barra partendo dalla base e salendo di hBarra
+
+    let sopraElemento = haValore
+      //se haValore è vero, controlla se il cursore è vicino alla barra
+      ? (mouseX >= xBarra - 4 && mouseX <= xBarra + larghezzaBarra + 4 && mouseY >= yBarra - 16 && mouseY <= yBase)
+      // se haValore è falso controlla la distanza del cursore dal centro del puntino
+      : (dist(mouseX, mouseY, xCentro, yBase - 3) <= max(8, passo * 0.45));
+
+    if (sopraElemento) {
+      hoveredCountry = item.paese;
+    }
+
+    let attivaFiltro = restaAccesa(item.paese); //verifica se il paese rispetta il filtro attivo a sinistra
+
+    let isHovered = (item.paese === hoveredCountry); //è true solo per il paese su cui sta il mouse
+
+    noStroke(); 
+    if (!haValore) { //se il paede NON ha dati fa un cerchio
+      fill(255, 252, 242);
+      circle(xCentro, yBase - 3, min(6, max(3, larghezzaBarra)));
+    } else { //se invece ha dati sceglie il colore in base alla percentuale
+      if (isHovered) {
+        fill(coloreSfondoDaPercentuale(item.valore));
+      } else if (attivaFiltro) {
+        fill(255, 252, 242, 165);
+      } else {
+        fill(255, 252, 242, 45); //colore molto tenue se la barra è spenta dal filtro
+      }
+      rect(xBarra, yBarra, larghezzaBarra, hBarra, larghezzaBarra / 2, larghezzaBarra / 2);
+    }
+
+    // scritta verticale sopra la barra in hover
+    if (isHovered && haValore) {
+      push();
+      translate(xCentro, yBarra - 8); //si posiziona sopra la punta della barra
+      rotate(-HALF_PI); //ruota di 90 gradi
+      noStroke();
+      fill("#FFFCF2");
+      textAlign(LEFT, CENTER);
+      textStyle(NORMAL);
+      textSize(11);
+      text(item.paese + ": " + item.valore + "%", 0, 0);
+      pop();
+    }
+  }
+
+  //nome del paese a dx all'hover
+  if (hoveredCountry) {
+  //controlla se per il paese esistono i dati e se pct18 è un numero valido
+  let haValoreHovered = datiBiglie[hoveredCountry] && Number.isFinite(datiBiglie[hoveredCountry].pct18);
+
+  noStroke();
+  fill("#FFFCF2");
+  textAlign(LEFT, TOP);
+  textStyle(BOLD);
+  textSize(28);
+  text(hoveredCountry, xInfoPaese, yInfoPaese);
+
+  textStyle(NORMAL);
+  textSize(14);
+  fill("#FFFCF2");
+  if (haValoreHovered) {
+    text("Click on the country to see more", xInfoPaese, yInfoPaese + 45);
+  } else {
+    text("No data", xInfoPaese, yInfoPaese + 45);
+  }
+  }
+}
+
+
 function draw() {
   background("#461E4C");
 
@@ -387,6 +617,7 @@ function draw() {
 
   disegnaSinistra();
 
+  if (modalitaVista === "biglie") {
   //posizione biglie contenitore
   let scalaX = 1.17; //per modificare le dimenisoni del contenitore, in modo da adattarle alla griglia di biglie
   let scalaY = 1.25;
@@ -461,20 +692,25 @@ if (riga % 2 === 0) {
     //spegne le biglie non selezionate 
    if (!restaAccesa(paese) || (hoveredCountry &&paese !== hoveredCountry)) { //mette l’altro cerchio per spegnere la biglia se non viene passata sopra col mouse e se non è scelta dal filtro 
       noStroke();
-      fill(255, 252, 242, 165);
+      fill(0, 100);
       circle(x, y, diametro + 1);
     } //se tale paese non è nella fascia scelta, oppure se esiste una biglia su cui si sta facendo hover ma quel determinato paese non è toccato dal mouse, si oscurano 
   }
 
   //barattolo
+  tint(255, 210) //per rendere il barattolo trasparente, più fedele al mockup
   image(imgBarattolo, boxX, boxY, larghezzaBox, altezzaBox);
-
-  //scritte a destra
-  let xDestra = min(width - 350, boxX + larghezzaBox + 60); //con min non esce dallo schermo
   
-   disegnaPannelloDestra(xDestra, 220);
+  disegnaPannelloDestra(xInfoPaese, yInfoPaese);
   disegnaRipiano();
   disegnaTarghetta(continente, boxX + larghezzaBox / 2);
+  } else {
+    disegnaBarreContinente();
+    disegnaRipiano();
+    disegnaTarghetta(continente, width / 2);
+  }
+
+  disegnaToggleVista();
 }
 
 
@@ -482,16 +718,22 @@ function mousePressed() {
 
   if (mouseSuRicerca) return; //se si clicca sulla ricerca, il click non attiva filtri o biglie sotto
 
-  let valori = ["0-25%", "26-50%", "50+%", "No Data", "tutte"];
+  // click sulle pillole filtro verticali
+  if (pillolaSotto !== -1) {
+    let scelto = fasce[pillolaSotto].id;
+    impostaFiltro(filtroAttivo === scelto ? "tutte" : scelto);
+    return;
+  }
 
-  for (let i = 0; i < valori.length; i++) {
-    let y = filtroYInizio + i * bottoneSpazio;
-    if (mouseX > filtroX && mouseX < filtroX + bottoneW && mouseY > y && mouseY < y + bottoneH) { //controlla se si clicca su uno dei bottoni
-      let scelto = valori[i];
-      let filtroURL = (scelto === "tutte" || filtroAttivo === scelto) ? "tutte" : scelto; //se scegli all, torna a tutte
-      impostaFiltro(filtroURL); //sempre per far si che l'URL si condivida col filtro già attivo
-      return; 
-    }
+  // click sul toggle in basso a destra
+  let wToggle = 156;
+  let hToggle = 44;
+  let xToggle = width - filtroX - wToggle;
+  let yToggle = yRipiano + spessoreRipiano + (altezzaMobile - hToggle) / 2;
+
+  if (mouseX > xToggle && mouseX < xToggle + wToggle && mouseY > yToggle && mouseY < yToggle + hToggle) {
+    modalitaVista = (mouseX < xToggle + wToggle / 2) ? "biglie" : "barre";
+    return;
   }
 
   if (hoveredCountry) { //se ho cliccato sopra uno dei pallini corrispondenti al paese
@@ -504,4 +746,5 @@ function mousePressed() {
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
+  aggiornaPosizioneInfoPaese();
 }//rende la pagina responsive
