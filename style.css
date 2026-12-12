@@ -33,7 +33,7 @@ canvas {
   border-radius: 22px;
   background-color: transparent;
   color: #FFFCF2;
-  font-family: "Stack Sans Headline", sans-serif;
+  font-family: 'Montserrat', sans-serif;
   font-size: 18px;
   outline: none;
 }
@@ -61,7 +61,7 @@ canvas {
 #suggerimenti div {
   padding: 12px 24px;
   color: #FFFCF2;
-  font-family: "Stack Sans Headline", sans-serif;
+  font-family: "Blinker", sans-serif;
   font-size: 16px;
   cursor: pointer;
 }

@@ -35,8 +35,9 @@ let coloreRagazze15 = coloriBiglie.ragazze15;
 let coloreRagazzi = coloriBiglie.ragazzi;
 
 let yRipiano; //altezza del ripiano
-let coloreMobile = "#55300E"; //colore del frontale del mobile
+let coloreMobile = "#4E3118"; //colore del frontale del mobile
 let coloreripiano = "#7A5428"; //colore ripiano di appoggio vasi
+let coloreBordoPiano = "#C9B79C"; //linea chiara tra piano e frontale
 let spessoreRipiano = 16; //spessore del piano d'appoggio
 let altezzaMobile = 80; //altezza del frontale sotto il ripiano
 
@@ -111,7 +112,7 @@ function posizioniBarattoli() { //la funzione calcola dove mettere i barattoli n
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
   textSize(18);
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
@@ -252,6 +253,10 @@ function disegnaRipiano() {
   //piano d'appoggio
   fill(coloreripiano);
   rect(0, yRipiano, width, spessoreRipiano);
+
+  //linea tra piano e frontale
+  fill(coloreBordoPiano);
+  rect(0, yRipiano + spessoreRipiano - 6, width, 6);
   
 }
 
@@ -337,7 +342,7 @@ function disegnaLegenda() {
   let x = max(margine, xAfrica); //allineata alle pillole sopra
 
   noStroke();
-  fill("#FFFCF2");
+  fill("coloreTesto");
   textAlign(LEFT, TOP);
   textSize(13);
   text("Marble drawing:", x, yTitoloLegenda);
@@ -349,7 +354,7 @@ function disegnaLegenda() {
     disegnaSimboloLegenda(x + 12, yVociLegenda, colori[i]); //onda colorata
 
     noStroke();
-    fill("#FFFCF2");
+    fill("coloreTesto");
     textAlign(LEFT, CENTER);
     textSize(13);
     text(voci[i], x + 32, yVociLegenda); //testo dell'onda colorata
@@ -388,7 +393,7 @@ function disegnaFiltro() {
   pillolaSotto = -1; //ad ogni frame riparte da "nessuna"
 
   noStroke();
-  fill("#FFFCF2");
+  fill("coloreTesto");
   textAlign(LEFT, TOP);
   textStyle(NORMAL);
   textSize(17);
@@ -422,7 +427,7 @@ function disegnaFiltro() {
 
   //testo dentro la pillola
   noStroke();
-  fill("#FFFCF2");
+  fill("coloreTesto");
   textAlign(CENTER, CENTER);
   textSize(14);
   text(fasce[i].id, x + larghezzaPillola / 2, yPillole + altezzaPillola / 2);

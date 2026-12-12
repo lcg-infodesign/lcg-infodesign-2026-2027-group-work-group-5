@@ -77,7 +77,7 @@ function getPosizioniFiltri() {
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 

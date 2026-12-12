@@ -11,20 +11,50 @@ let vistaUnder = "sotto18"; //per modificare la pagina dopo il click sullo slide
 
 let continente = "Africa";
 
+//colori della pagina
+let coloreSfondo = "#461E4C";
+let coloreTesto = "#FFFCF2";
+let colorePallinoVuoto = "#4D3D63"; //pallini non colorati
+let coloreBottoni = "#7A4E2D"; //marrone targhette 
+
+let descrizioneGirls = "Here 100% represents a sample of girls. The highlighted part shows the percentage of girls who were married before the age of 18.";
+let descrizioneBoys = "Here 100% represents a sample of boys. The highlighted part shows the percentage of boys who were married before the age of 18.";
+
+let legenda18 = "girls married before 18";
+let legenda15 = "girls married before 15";
+
+//posizioni 
+let margineSinistro = 80;
+let switchX = 218; //interruttore girls/boys
+let switchY = 500;
+let switchW = 217;
+let switchH = 68;
+
+//targhette education, residence e wealth 
+let bottoniFiltri = [
+  { testo: "Education", pagina: "education.html", y: 680 },
+  { testo: "Residence", pagina: "residence.html", y: 750 },
+  { testo: "Wealth", pagina: "wealth.html", y: 820 }
+];
+let bottoneW = 210;
+let bottoneH = 42;
+
 //ripiano
 let yRipiano; //altezza del ripiano
-let coloreMobile = "#7D6680"; //colore del frontale del mobile
-let spessoreRipiano = 16; //spessore del piano d'appoggio
-let altezzaMobile = 80; //altezza del frontale sotto il ripiano
+let coloreMobile = "#4E3118"; //fronte mobile 
+let colorePiano = "#9C7335"; //piano dove appoggia barattolo
+let coloreBordoPiano = "#C9B79C"; //linea tra piano appogggio e fronte 
+let spessoreRipiano = 24; //spessore del piano appoggio
+let altezzaMobile = 160; //altezza del frontale sotto il ripiano
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
    //icone menu
-  iconaContinente = ("assets/icone/continentesingolo.svg");
+  iconaContinente = ("assets/icone/freccia.svg");
   iconaInfo = ("assets/icone/info.svg");
   iconaTeam = ("assets/icone/team.svg");
 
@@ -100,8 +130,8 @@ function draw() {
   let pct15Attuale = isBoys ? 0 : valorePercentualeSotto15;
 
 
-  spessoreRipiano = 16 * scala;
-  altezzaMobile = 110 * scala;
+  spessoreRipiano = 24 * scala;
+  altezzaMobile = 160 * scala;
   yRipiano = height - altezzaMobile - spessoreRipiano;
   disegnaRipiano();
 
@@ -118,12 +148,12 @@ function draw() {
 
   fill("#FFFCF2");
   noStroke();
-  textFont("Poppins");
+  textFont("Blinker");
   textStyle(BOLD);
-  textSize(88 * scala);
+  textSize(100 * scala);
   textAlign(LEFT, BASELINE);
   text(nomePaese, 76 * scala, 239 * scala);
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
   textStyle(NORMAL);
 
   //testo percentuale sotto i 18 (femmine o maschi in base alla vista)
@@ -137,49 +167,64 @@ function draw() {
 
 
   //sottotitolo che varia
-  let titoloGrassetto = isBoys ? "boys under 18" : "girls under 18 & under 15"; //cambia la parte in grassetto del sottotitolo tra maschi e femmine, co la stessa logica di prima
+  let descrizione = isBoys ? descrizioneBoys : descrizioneGirls;
   let numeroGrande = testoValoreSotto18;
-  let coloreNumero = isBoys ? "#CCB06E" : "#EF8D77";
+  let coloreNumero = isBoys ? coloriBiglie.ragazzi : coloriBiglie.ragazze18;
   let frase = isBoys
-    ? "Every dot represents 1% of boys married under 18 (" + pct18Attuale + "%)."
-    : "Every dot represents 1% of girls married under 18 (" + pct18Attuale + "%), with " + pct15Attuale + "% under 15 overlapping in lighter peach.";
+    ? pct18Attuale + "% of boys married before 18. Data on marriage before 15 is not available for boys"
+    : pct18Attuale + "% of girls married before 18, including " + pct15Attuale + "% who married before 15";
 
-  textSize(22 * scala);
-  fill("#FFFCF2");
+  textSize(19 * scala);
+  textLeading(24 * scala);
+  fill(coloreTesto);
   textStyle(NORMAL);
-  text("Child Marriage for ", 81 * scala, 284 * scala);
+  textAlign(LEFT, TOP);
+  text(descrizione, margineSinistro * scala, 265 * scala, 480 * scala);
 
-  let larghezza = fontWidth("Child Marriage for "); //per personalizzare anche la dicitura del sottotitolo
-  textStyle(BOLD);
-  text(titoloGrassetto, 81 * scala + larghezza, 284 * scala);
-  textStyle(NORMAL);
+  let centroDestraX = width * 0.81; //centro della colonna di destra (numero, frase e legenda)
 
-  textFont("Poppins");
+  textFont("Blinker");
   textStyle(BOLD);
   fill(coloreNumero);
-  textSize(175 * scala);
+  textSize(160 * scala);
   textAlign(CENTER, BASELINE);
-  text(numeroGrande, width * 0.85, height * 0.50);
+  text(numeroGrande, centroDestraX, height * 0.49);
 
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
   textStyle(NORMAL);
-  fill("#FFFCF2");
-  textSize(22 * scala);
+  fill(coloreTesto);
+  textSize(19 * scala);
+  textLeading(24 * scala);
   textAlign(CENTER, TOP);
-  let larghezzaFrase = width * 0.22;
-  text(frase, width * 0.85 - larghezzaFrase / 2, height * 0.54, larghezzaFrase);
+  let larghezzaFrase = 320 * scala;
+  text(frase, centroDestraX - larghezzaFrase / 2, height * 0.515, larghezzaFrase);
 
-  textAlign(LEFT, TOP);
+  //legenda
+  if (!isBoys) {
+    let diametroLegenda = 20 * scala;
+    let spazioTesto = 12 * scala; //spazio tra  pallino e scritta
+    let distanzaRighe = 30 * scala; 
+    textSize(16 * scala);
+    textAlign(LEFT, CENTER);
 
-  //testo femmine sotto i 15
-  let testoValoreSotto15 = "";
+    //larghezza legenda per centrarla 
+    let larghezzaVoce = diametroLegenda + spazioTesto + textWidth(legenda18);
+    let legendaX = centroDestraX - larghezzaVoce / 2 + diametroLegenda / 2; //centro del pallino
+    let xTesto = legendaX + diametroLegenda / 2 + spazioTesto; //inizio della scritta
 
-  if (pct15Attuale) { 
-    testoValoreSotto15 = pct15Attuale + "%"; 
-  } else {
-    testoValoreSotto15 = "0%"; 
+    let yPrima = height * 0.623; //y della prima voce
+    let ySeconda = yPrima + distanzaRighe; //la seconda sta subito sotto
+
+    fill(coloriBiglie.ragazze18);
+    circle(legendaX, yPrima, diametroLegenda);
+    fill(coloreTesto);
+    text(legenda18, xTesto, yPrima);
+
+    fill(coloriBiglie.ragazze15);
+    circle(legendaX, ySeconda, diametroLegenda);
+    fill(coloreTesto);
+    text(legenda15, xTesto, ySeconda);
   }
-
 
   //pallini
   let centerX = width / 2;
@@ -188,13 +233,13 @@ function draw() {
   //colore stroke che cambia in base alla percentuale, con il colore della pagina di insieme
   stroke(coloreSfondoDaPercentuale(valorePercentualeSotto18));
 
-  strokeWeight(3 * scala);
-  fill("#461E4C");
+  strokeWeight(2 * scala);
+  fill(80, 75, 120, 90); 
   circle(centerX, centerY, 670 * scala);
   noStroke();
 
-  let diametroPallino = 53 * scala;
-  let spacing = 55 * scala; //spazio tra le colonne di pallini
+  let diametroPallino = 50 * scala;
+  let spacing = 54 * scala; //spazio tra le colonne di pallini
 
   let raggioCerchio = 292 * scala; //larghezza cerchio fatto dai pallini
   let tuttiICerchi = [];
@@ -203,7 +248,7 @@ function draw() {
   let startX = centerX - (colonne * spacing) / 2;
   let startY = centerY - (colonne * spacing) / 2;
 
-  for (let riga = 0; riga < colonne; riga++) { //faccio un for dentro un for = cicli annidati --> serve perchè mi devo muovere contemporaneamente sulle due dimensioni riga-colonna
+  for (let riga = 0; riga < colonne; riga++) { //faccio un for dentro un for = cicli annidati -> serve perchè mi devo muovere contemporaneamente sulle due dimensioni riga-colonna
     //ogni volta che il ciclo della riga compie un passo (quindi scende di una riga), il ciclo della colonna scorre tutte le colonne di quella riga, da sinistra a destra, fino alla fine
     for (let col = 0; col < colonne; col++) {
       let x = startX + col * spacing + spacing / 2;
@@ -262,15 +307,18 @@ function draw() {
   for (let i = 0; i < pallini100.length; i++) {
     let p = pallini100[i];
 
-    // Se il pallino fa parte delle sotto i 15, si sovrappone con il colore dedicato
-    if (p.isSotto15) {
-      fill(isBoys ? "#FFDF6B" : "#F3B89C");
+    // se siamo sui maschi i pallini colorati sono rosso scuro, se no rosa (sotto 18) e lilla (sotto 15)
+    if (isBoys && p.isSotto18) {
+      fill(coloriBiglie.ragazzi);
+      noStroke();
+    } else if (p.isSotto15) {
+      fill(coloriBiglie.ragazze15);
       noStroke();
     } else if (p.isSotto18) {
-      fill(isBoys ? "#FFDF6B" : "#EF8D77"); //si chiede se siamo sui maschi, se si usa il giallo, sennò il rosso delle femmine
+      fill(coloriBiglie.ragazze18);
       noStroke();
     } else {
-      fill("#583A61");
+      fill(colorePallinoVuoto);
       noStroke();
     }
 
@@ -279,12 +327,14 @@ function draw() {
     circle(p.x, p.y, diametroPallino);
   }
 
-  interruttoreSwitch(scala);
-  
-  if (vista === "girls") {
-  disegnoTarghetta(scala);
-  }
+    interruttoreSwitch(scala);
 
+  //le targhette si vedono solo sulle ragazze
+  if (vista === "girls") {
+    disegnoTarghetta(scala);
+  } else {
+    cursor(ARROW); //così la manina non resta attiva se passi a boys mentre sei sopra un bottone
+  }
 
 }
 
@@ -292,76 +342,88 @@ function interruttoreSwitch (scala){
   let cursoreX;
   push();
 //disegno l'interruttore per cambiare da ragazze a ragazzi
+  let x = switchX * scala;
+  let y = switchY * scala;
+  let w = switchW * scala;
+  let h = switchH * scala;
+
   noStroke();
-  textFont("Stack Sans Headline");
-  fill("#FFFCF2");
-  textSize(18 * scala);
+  textFont("Blinker");
+  textStyle(BOLD);
+  fill(coloreTesto);
+  textSize(27 * scala);
 
   //testo di sinistra
   textAlign(LEFT, BASELINE);
-  text("Girls", 80 * scala, 480 * scala);
+  text("Girls", x, y - 18 * scala);
 
   //testo di destra
   textAlign(RIGHT, BASELINE);
-  text("Boys", 540 * scala, 480 * scala);
+  text("Boys", x + w, y - 18 * scala);
 
   //bottone switch disegno
-  noFill();
-  stroke("#FFFCF2");
-  strokeWeight(2 * scala);
-  rect(80 * scala, 500 * scala, 460 * scala, 20 * scala, 10 * scala);
-
   noStroke();
-  fill("#FFFCF2");
+  fill(vista === "girls" ? coloriBiglie.ragazze18 : coloriBiglie.ragazzi);
+  rect(x, y, w, h, h / 2);
+
+  //pallino bianco
+  let diametroCursore = h - 6 * scala; //ppallino poco più piccolo per lasciare un poccolo bordo visibile
   if(vista === "girls"){
-    cursoreX = 80;
+    cursoreX = x + h / 2;
   }else {
-    cursoreX = 515;
+    cursoreX = x + w - h / 2;
   }
 
-  rect(cursoreX * scala, 501 * scala, 24 * scala, 18 * scala, 7 * scala);
+  fill(coloreTesto);
+  circle(cursoreX, y + h / 2, diametroCursore);
   pop();
   
 }
 
+
 function disegnoTarghetta(scala){
   push();
-  //disegno delle targhette
-  let yTarghette = height - 77 * scala;
+  let sopraBottone = false; //diventa vero se il mouse è sopra uno dei tre bottoni
 
-  targhetta(80 * scala, yTarghette, scala);
-  targhetta(410 * scala, yTarghette, scala);
-  targhetta(740 * scala, yTarghette, scala);
-  // targhetta(width -330 * scala, yTarghette, scala);
-  //testi delle targhette
-  fill("#FFFCF2");
-  textFont("Stack Sans Headline");
-  textSize(18 * scala);
-  textAlign(CENTER, BASELINE);
-  let yTesto = yTarghette + 30 * scala;
-  text("Level of Education", 205 * scala, yTesto);
-  text("Residence", 535 * scala, yTesto);
-  text("Level of Wealth", 865 * scala, yTesto);
-  // text("View the Overview", width - 205 * scala, yTesto);
+  //targhette allineate all'interruttore
+  for (let i = 0; i < bottoniFiltri.length; i++) {
+    let b = bottoniFiltri[i];
+    let x = switchX * scala;
+    let y = b.y * scala;
+    let w = bottoneW * scala;
+    let h = bottoneH * scala;
+
+    targhetta(x, y, scala);
+
+    //hover che schiarisce il bottone su cui si è sopra
+    if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
+      sopraBottone = true;
+      noStroke();
+      fill(255, 252, 242, 35);
+      rect(x, y, w, h, h / 2);
+    }
+
+    //testi delle targhette
+    noStroke();
+    fill(coloreTesto);
+    textFont("Blinker");
+    textStyle(NORMAL);
+    textSize(22 * scala);
+    textAlign(CENTER, CENTER);
+    text(b.testo, x + w / 2, y + h / 2);
+  }
 
   pop();
 }
-
 function targhetta (x, y, scala){
-  //disegno dei rettangoli sotto delle targhette
-  let wTarghetta = 250 * scala;
-  let hTarghetta = 50 * scala;
-  let d = 30 * scala;
+  //disegno rettangoli sotto targhette
+  let wTarghetta = bottoneW * scala;
+  let hTarghetta = bottoneH * scala;
 
-  noStroke();
-  fill("#C69B4C");
-  rect(x, y, wTarghetta, hTarghetta, 50);
-
-  // fill("#56310f");
-  // circle(x, y, d);
-  // circle(x, y + hTarghetta, d);
-  // circle(x + wTarghetta, y, d);
-  // circle(x + wTarghetta, y + hTarghetta, d);
+  fill(coloreBottoni);
+  stroke(coloreTesto);
+  strokeWeight(2 * scala);
+  rect(x, y, wTarghetta, hTarghetta, hTarghetta / 2);
 
 }
 
@@ -370,89 +432,67 @@ function disegnaRipiano() {
   //frontale ripiano
   noStroke();
   fill(coloreMobile);
-  rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio 
+  rect(0, yRipiano + spessoreRipiano, width, altezzaMobile); //inizia sotto piano d'appoggio
 
-  //piano d'appoggio
-  fill(200, 180, 205, 170);
+  //piano appoggio
+  fill(colorePiano);
   rect(0, yRipiano, width, spessoreRipiano);
 
-  //ombra sotto il ripiano
-  fill(70, 30, 76, 90);
-  rect(0, yRipiano + spessoreRipiano, width, 4);
+  //linea tra piano e fronte 
+  fill(coloreBordoPiano);
+  rect(0, yRipiano + spessoreRipiano - 6, width, 6);
 }
 
 //gestisce il click
 function mousePressed(){
   let scala = min(width/1920, height/1080);
 
-  //mousePressed per bottone ragazze - ragazzi
-  let sx1 = 80 * scala; //bordo sinistro slider
-  let sx2 = 540 * scala; //bordo destro
-  let sy1 = 470 * scala; //bordo superiore
-  let sy2 = 539 * scala; //bordo inferiore
-  let centroSwitch = 310 * scala; //centro dello slider, che divide maschi e femmine
+  xPressione = mouseX;
+  yPressione = mouseY;
 
-  let dentroSwitchX = mouseX >= sx1 && mouseX <= sx2; //vero se il mouse è orizzontalmente nello slider
-  let dentroSwitchY = mouseY >= sy1 && mouseY <= sy2; //vero se il mouse è verticalmente nello slider
+  //bottoni che si vedono solo nelle ragazze (education, residence, wealth)
+  if (vista === "girls") {
+    for (let i = 0; i < bottoniFiltri.length; i++) {
+      let b = bottoniFiltri[i];
+      let x1 = switchX * scala; //bordo sinistro targhetta
+      let x2 = x1 + bottoneW * scala; //bordo destro
+      let y1 = b.y * scala; //bordo superiore
+      let y2 = y1 + bottoneH * scala; //bordo inferiore
 
-  if (dentroSwitchX && dentroSwitchY){
-    if(mouseX < centroSwitch){ //se clicchi sulla metà sinistra dello slider allora vedi girls
-      vista = "girls";
-    }else {
-      vista = "boys"; //senno vedi boys
+      //collegamenti targhette - pagine
+      //?country per trovare la pagina scelta e &continent per tornare al continente su cui si era già
+      if (mouseX >= x1 && mouseX <= x2 && mouseY >= y1 && mouseY <= y2) {
+        window.location.href = b.pagina + "?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
+      }
     }
   }
-
-  //bottoni che si vedono solo nelle ragazze
-  if (vista === "girls") {
-    //click sulle targhette in basso
-  let yTarghetteSopra = height - 77 * scala; //bordo superiore targhette
-  let yTarghetteSotto = yTarghetteSopra + 50 * scala; //bordo inferiore
-  let dentroTargY = mouseY >= yTarghetteSopra && mouseY <= yTarghetteSotto; //vero se il click è sulla fascia delle targhette
-  
-  //area X della targhetta education
-  let eduX1 = 80 * scala;
-  let eduX2 = 330 * scala;
-  let dentroEduX = mouseX >= eduX1 && mouseX <= eduX2;
-
-  //area x della targhetta residence
-  let resX1 = 410 * scala;
-  let resX2 = 660 * scala;
-  let dentroResX = mouseX >= resX1 && mouseX <= resX2;
-
-  //area x della targhetta wealth
-  let weaX1 = 740 * scala;
-  let weaX2 = 990 * scala;
-  let dentroWeaX = mouseX >= weaX1 && mouseX <= weaX2;
-
-  //area x della targhetta overview
-  // let ovX1 = width - 330 * scala;
-  // let ovX2 = width - 80 * scala;
-  // let dentroOvX = mouseX >= ovX1 && mouseX <= ovX2;
-
-  //collegamenti targhette - pagine
-  //?country per trovare la pagina scelta e &continent per tornare al continente su cui si era già
-  if(dentroEduX && dentroTargY){ //se clicchi su education apre education.html passando il paese nell'URL
-    window.location.href = "education.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
-  }
-
-  if(dentroResX && dentroTargY){
-    window.location.href = "residence.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
-  }
-
-  //  if(dentroOvX && dentroTargY){
-  //   window.location.href = "overview.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
-  // }
-
-  if(dentroWeaX && dentroTargY){
-    window.location.href = "wealth.html?country=" + encodeURIComponent(selectedCountry) + "&continente=" + encodeURIComponent(continente);
-  }
-  }
-
-  
-
 }
 
+//click sul pallino bianco fa cambiare da girls a boys o viceversa 
+function mouseReleased(){
+ 
+  let scala = min(width/1920, height/1080);
+  let h = switchH * scala;
+  let diametroCursore = h - 6 * scala; //stesso diametro del pallino disegnato
+
+  //centro del pallino bianco
+  let cx;
+  if (vista === "girls") {
+    cx = switchX * scala + h / 2;
+  } else {
+    cx = (switchX + switchW) * scala - h / 2;
+  }
+  let cy = switchY * scala + h / 2;
+
+  //se clicco  il pallino cambia vista
+  if (dist(mouseX, mouseY, cx, cy) < diametroCursore / 2) {
+    if (vista === "girls") {
+      vista = "boys";
+    } else {
+      vista = "girls";
+    }
+  }
+}
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }

@@ -23,7 +23,7 @@ let team = [
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
 
   //all'inizio nessuna biglia ha il nome visibile
   for (let i = 0; i < team.length; i++) {
@@ -71,7 +71,7 @@ function draw() {
 
   //titolo
   fill("#FFFCF2");
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
   textAlign(LEFT, TOP);
   textStyle(BOLD);
   textSize(70);
@@ -125,7 +125,7 @@ function disegnaBigliaTeam(persona) {
   circle(persona.x, persona.y, d);
 
   //nome e ruolo
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
   textAlign(CENTER, CENTER);
 
   fill(255, 252, 242, 255 * persona.comparsa);

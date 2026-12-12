@@ -58,7 +58,7 @@ function draw() {
   //SCHERMATA 0
   if (schermata === 0) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textSize(80);
     text("Every 3 seconds \n a Child Marriage is celebrated  \n somewhere in the world.", width / 2, height / 2 - 40);
 
@@ -69,7 +69,7 @@ function draw() {
     strokeWeight(1.5);
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -77,7 +77,7 @@ function draw() {
     //SCHERMATA 1
     else if (schermata === 1) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("A child marriage is a formal marriage \n or informal union in which at least one person \n is under 18 years of age.", width / 2, height / 2 - 40);
@@ -87,7 +87,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -95,7 +95,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -103,14 +103,14 @@ function draw() {
     //SCHERMATA 2
     else if (schermata === 2) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("A child marriage is a formal marriage \n or informal union in which at least one person \n is under 18 years of age.", width / 2, height/2 -150);
 
     fill("#C795D6");
     noStroke();
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(BOLD);
     textSize(60);
     text("And it doesn’t just belong to the past, \n as many often think.", width/2, height/2 +65);
@@ -120,7 +120,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -128,7 +128,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -136,7 +136,7 @@ function draw() {
     //SCHERMATA 3
     else if (schermata === 3) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("We analyzed the latest data \nfor 149 Countries and Territories.\n Each one is a marble.", width / 2, height / 2 - 115);
@@ -156,7 +156,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -164,7 +164,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -172,7 +172,7 @@ function draw() {
    //SCHERMATA 4 
    else if (schermata === 4) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("Every drawing on the marble is unique,\n as it represents the statistics \nof the Country or Territory.", width / 2, height / 2-115);
@@ -191,7 +191,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -199,7 +199,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -220,7 +220,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -228,7 +228,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   }
@@ -238,7 +238,7 @@ function draw() {
    //SCHERMATA 5 
    else if (schermata === 6) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("Each jar represents a continent.", width / 2, height / 2-200);
@@ -258,7 +258,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -266,7 +266,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -274,7 +274,7 @@ function draw() {
    //SCHERMATA 6 
    else if (schermata === 7) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("Each jar represents a continent. \nEach marble represents a Country.", width / 2, height / 2-150);
@@ -292,7 +292,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -300,7 +300,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -308,7 +308,7 @@ function draw() {
   //SCHERMATA 6 (seconda parte)
    else if (schermata === 8) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("Each jar represents a continent. \nEach marble represents a Country.", width / 2, height / 2-150);
@@ -327,7 +327,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -335,7 +335,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -343,7 +343,7 @@ function draw() {
    //SCHERMATA 7 
    else if (schermata === 9) {
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textStyle(NORMAL);
     textSize(60);
     text("Each jar represents a continent. \nEach marble represents a Country.\nEach dot represents a person in a hundred.", width / 2, height / 2-150);
@@ -362,7 +362,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -370,7 +370,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
@@ -382,7 +382,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
     fill("#FFFCF2");
-    textFont("Poppins");
+    textFont("Blinker");
     textSize(20);
     text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
@@ -390,7 +390,7 @@ function draw() {
     stroke("#FFFCF2");
     rect(discoverX, discoverY, larghezzaDiscover, altezzaDiscover, 8);
     fill("#FFFCF2");
-    textFont("Stack Sans Headline");
+    textFont("Blinker");
     textSize(40);
     text("discover more", discoverX + larghezzaDiscover / 2, discoverY + altezzaDiscover / 2);
   }

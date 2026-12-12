@@ -16,7 +16,7 @@ let altezzaMobile = 80; //altezza del frontale sotto il ripiano
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
@@ -90,12 +90,12 @@ function draw(){
 
   fill("#FFFCF2");
   noStroke();
-  textFont("Poppins");
+  textFont("Blinker");
   textStyle(BOLD);
   textSize(88 * scala);
   textAlign(LEFT, BASELINE);
   text(nomePaese, 76 * scala, 239 * scala);
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
   textStyle(NORMAL); 
 
   //sottotitolo che varia
@@ -224,14 +224,14 @@ for (let riga = 0; riga < colonne; riga++) { //faccio un for dentro un for = cic
 }
 
 function testoLaterale(x, y, numero, etichetta, colore, scala){
-  textFont("Poppins");
+  textFont("Blinker");
   textStyle(BOLD);
   fill(colore);
   textSize(80 * scala);
   textAlign(CENTER, BASELINE);
   text(numero, x, y);
 
-  textFont("Stack Sans Headline");
+  textFont("Blinker");
   textStyle(NORMAL);
   fill("#FFFCF2");
   textSize(20 * scala);
@@ -250,7 +250,7 @@ function disegnoTarghette(scala){
   targhetta(width -330 * scala, yTarghette, scala);
   //testi delle targhette
   fill("#FFFCF2");
-  textFont("Stack Sans Headline");
+  textFont("Blinker ");
   textSize(18 * scala);
   textAlign(CENTER, BASELINE);
   let yTesto = yTarghette + 30 * scala;
