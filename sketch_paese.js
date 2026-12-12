@@ -1,4 +1,4 @@
-let iconaContinente, iconaInfo, iconaTeam; //icone menu
+let iconaInfo, iconaTeam; //icone menu
 
 let myTable;
 let selectedCountry = "";
@@ -54,7 +54,6 @@ async function setup() {
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
    //icone menu
-  iconaContinente = ("assets/icone/freccia.svg");
   iconaInfo = ("assets/icone/info.svg");
   iconaTeam = ("assets/icone/team.svg");
 
@@ -72,9 +71,9 @@ async function setup() {
   //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
   //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
   //le x a destra partono dal bordo della finestra e ogni bottone si sposta di un lato più mezzo margine
-  creaBottone(margine, margine, iconaContinente, 'continente.html?continente=' + continente, "Torna al continente");
-  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
-  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
+  creaBottone(margine, margine, iconaFreccia, 'continente.html?continente=' + continente, "Go back");
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Our team");
 }
 
 

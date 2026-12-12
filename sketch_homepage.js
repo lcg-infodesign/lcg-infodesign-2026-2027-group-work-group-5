@@ -1,4 +1,6 @@
-let iconaInfo, iconaTeam, iconaDomanda; //icone menu
+let iconaInfo, iconaTeam; //icone menu
+
+let coloreTesto = "#FFFCF2";
 
 let imgBarattolo;
 let larghezzaBarattolo = 260; //dimensioni barattolo 
@@ -126,17 +128,18 @@ async function setup() {
   preparaDatiContinenti();
   posizioniBarattoli();
 
+  let frecciaSu = creaBottone(margine, margine, iconaFreccia, 'introduzione.html', "Read again the introduction");
+  select('img', frecciaSu).style('transform', 'rotate(90deg)'); //gira la freccia di 90gradi per far sì che punti in alto
 
   //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
   //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
   //le x a destra partono dal bordo della finestra e ogni bottone si sposta di un lato più mezzo margine
-  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
-  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
-  creaBottone(width - (diametroBottone * 3) - margine*2, margine, iconaDomanda, 'introduzione.html', "Rivedi l'introduzione");
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Our team");
 
   //barra di ricerca
   let xRicerca = margine + (diametroBottone * 2 + margine / 2) + margine //parte dopo lo spazio di due bottoni per simmetria
-  let larghezzaRicerca = width - xRicerca - (diametroBottone * 3 + margine * 2) - margine;
+  let larghezzaRicerca = width - xRicerca * 2;
 
   ricercaPaesi(xRicerca, margine, larghezzaRicerca, paesiContinente);
 
@@ -342,7 +345,7 @@ function disegnaLegenda() {
   let x = max(margine, xAfrica); //allineata alle pillole sopra
 
   noStroke();
-  fill("coloreTesto");
+  fill(coloreTesto);
   textAlign(LEFT, TOP);
   textSize(13);
   text("Marble drawing:", x, yTitoloLegenda);
@@ -354,7 +357,7 @@ function disegnaLegenda() {
     disegnaSimboloLegenda(x + 12, yVociLegenda, colori[i]); //onda colorata
 
     noStroke();
-    fill("coloreTesto");
+    fill(coloreTesto);
     textAlign(LEFT, CENTER);
     textSize(13);
     text(voci[i], x + 32, yVociLegenda); //testo dell'onda colorata
@@ -393,7 +396,7 @@ function disegnaFiltro() {
   pillolaSotto = -1; //ad ogni frame riparte da "nessuna"
 
   noStroke();
-  fill("coloreTesto");
+  fill(coloreTesto);
   textAlign(LEFT, TOP);
   textStyle(NORMAL);
   textSize(17);
@@ -427,7 +430,7 @@ function disegnaFiltro() {
 
   //testo dentro la pillola
   noStroke();
-  fill("coloreTesto");
+  fill(coloreTesto);
   textAlign(CENTER, CENTER);
   textSize(14);
   text(fasce[i].id, x + larghezzaPillola / 2, yPillole + altezzaPillola / 2);

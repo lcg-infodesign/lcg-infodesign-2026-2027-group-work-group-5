@@ -136,9 +136,9 @@ async function setup() {
   //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
   //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
   //le x a destra partono dal bordo della finestra e ogni bottone si sposta di un lato più mezzo margine
-  creaBottone(margine, margine, iconaHome, 'homepage.html', "Torna alla home");
-  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "Il progetto e i dati");
-  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Il team");
+  creaBottone(margine, margine, iconaFreccia, 'homepage.html', "Go back");
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Our team");
 
   //barra di ricerca
   let xRicerca = margine * 2 + diametroBottone;

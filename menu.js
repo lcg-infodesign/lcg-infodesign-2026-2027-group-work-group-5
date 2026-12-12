@@ -3,6 +3,8 @@
 let margine = 30;
 let diametroBottone = 44;
 
+let iconaFreccia = "assets/icone/freccia.svg"; //freccia a sinistra che porta alla pagina precedente uguale in tutte le pagine
+
 //bottoni
 
 function creaBottone(x, y, img, url, etichetta) {
@@ -29,7 +31,11 @@ function creaBottone(x, y, img, url, etichetta) {
     }
 
     btn.mousePressed (() => {
+      if (url === 'indietro') {
+        history.back(); //torna alla pagina indietro
+      } else {
         window.location.href = url;
+      }
     });
 
     //effetti hover del mouse, si ingrandisce leggermente l'icona

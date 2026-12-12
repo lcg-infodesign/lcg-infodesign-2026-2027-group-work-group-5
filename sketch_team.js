@@ -1,8 +1,10 @@
+let iconaInfo = "assets/icone/info.svg"; //icona menu
+
 let diametroBiglia = 180; //dimensione delle biglie 
 let distanzaBiglie = 270; //distanza orizzontale tra il centro biglia e la successiva
 let distanzaFile = 230; //distanza verticale tra la prima e la seconda fila
 
-let margine; //margine a sinistra
+let margineTeam; //margine a sinistra
 let yRipiano; //altezza del ripiano
 
 //ripiano
@@ -38,11 +40,17 @@ async function setup() {
   }
 
   posizioniElementi();
+
+
+  //bottoni menù
+  creaBottone(margine, margine, iconaFreccia, 'indietro', "Go back");
+  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
+
 }
 
 function posizioniElementi() {
 
-  margine = max(40, (windowWidth - 1250) / 2);
+  margineTeam = max(40, (windowWidth - 1250) / 2);
 
   let scala = min(windowWidth / 1920, windowHeight / 1080);
   spessoreRipiano = 24 * scala;
@@ -57,7 +65,7 @@ function posizioniElementi() {
   let yPrimaFila = ySecondaFila - distanzaFile;
 
   //x della prima biglia
-  let xPartenza = margine + diametroBiglia / 2 + 20;
+  let xPartenza = margineTeam + diametroBiglia / 2 + 20;
 
   for (let i = 0; i < team.length; i++) {
     let colonna = i % 3; //tre biglie per fila
@@ -84,7 +92,7 @@ function draw() {
   textAlign(LEFT, TOP);
   textStyle(BOLD);
   textSize(70);
-  text("Meet the team", margine, 110);
+  text("Meet the team", margineTeam, 110);
 
   //ripiano
   disegnaRipiano();
