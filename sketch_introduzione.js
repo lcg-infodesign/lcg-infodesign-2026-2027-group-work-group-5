@@ -1,4 +1,16 @@
-let schermata = 0; //variabile che tiene conto della schermata (se è 0 è la prima, uno per la seconda.. )
+let posizione = 0; //posizione attuale
+let posizioneVerso = 0; //posizione verso cui stiamo andando, cambia mentre l'utente scrolla
+const ultimaSchermata = 10;
+
+let sensibilità = 0.002; //quanto si muove la pagina per ogni unità di scroll
+let velocitàAnimazione = 0.12; 
+let distanzaMovimento = 0.5; //determina di quanto scorre il contenuto durante il passaggio
+let attesaAssestamento = 200; //la pagina si assesta su una schermata quando sopo un tot di tempo non ci sono scroll
+
+//variabili per scroll
+let ultimoScroll = 0; //segna quando è avvenuto l'ultimo cambio di schermata fatto con lo scroll
+let direzioneScroll = 0; //pausa tra un cambio e l'altro
+let staScrollando = false;
 
 //varibili per le coordinate dei bottoni con la freccia
 let frecciaGiuX; //partono vuote perchè poi le ricalcolo dopo quando, con windowwidth e windowheight, stabilisco width e height
@@ -16,7 +28,6 @@ let discoverX;
 let discoverY;
 let larghezzaDiscover = 400;
 let altezzaDiscover = 150;
-
 
 //creo le variabili per inserire i png
 let imgBarattoloBiglie;
@@ -55,58 +66,64 @@ function draw() {
   discoverX = width / 2 - larghezzaDiscover / 2;
   discoverY = height / 2 - altezzaDiscover/2;
 
-  //SCHERMATA 0
+  //se l'utente ha smesso di scrollare mi assesto su una schermata intera
+  if (staScrollando && millis() - ultimoScroll > attesaAssestamento){
+    posizioneVerso = round(posizioneVerso);
+    staScrollando = false;
+  }
+
+  //movimento più fluido dello scroll, avviene perchè pian piano si segue la posizione di posizioneVerso
+  posizione = lerp(posizione, posizioneVerso, velocitàAnimazione);
+  if (posizione > posizioneVerso - 0.001 && posizione < posizioneVerso + 0.001){
+    posizione = posizioneVerso;
+  }
+
+  //disegno le schermate visibili, sono massimo due
+  for (let i = floor(posizione); i<= ceil(posizione); i++){
+    let distanza = i - posizione;
+    let opacita;
+    if(distanza < 0){
+      opacita = 1 + distanza; // schermata sopra
+    }else {
+      opacita = 1 - distanza; // scehrmata sotto
+    }
+
+    push();
+    drawingContext.globalAlpha = opacita;
+    translate(0, distanza * height * distanzaMovimento);
+    disegnaSchermata(i);
+    pop();
+  }
+  drawingContext.globalAlpha = 1;
+
+  //bottoni con la freccia che compaiono solo dove servono
+  let schermataVicina = round(posizione);
+  if(schermataVicina > 0){
+    disegnaFreccia(frecciaSuX, frecciaSuY,larghezzaFrecciaSu, altezzaFrecciaSu, "↑");
+  }
+  if(schermataVicina < ultimaSchermata){
+    disegnaFreccia(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, "↓");
+  }
+
+}
+
+function disegnaSchermata(schermata){
+  noStroke();
+  textStyle(NORMAL);
+
+//   //SCHERMATA 0
   if (schermata === 0) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textSize(80);
-    text("Every 3 seconds \n a Child Marriage is celebrated  \n somewhere in the world.", width / 2, height / 2 - 40);
-
-
-    // disegno del bottone
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    strokeWeight(1.5);
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
-  } 
-  
-    //SCHERMATA 1
-    else if (schermata === 1) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("A child marriage is a formal marriage \n or informal union in which at least one person \n is under 18 years of age.", width / 2, height / 2 - 40);
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    disegnaTesto("Every 3 seconds \n a Child Marriage is celebrated  \n somewhere in the world.", height / 2 - 40, 80);
+  }
+//     //SCHERMATA 1
+  else if (schermata === 1) {
+    disegnaTesto("A child marriage is a formal marriage \n or informal union in which at least one person \n is under 18 years of age.", height / 2 - 40);
   } 
     
-    //SCHERMATA 2
+//     //SCHERMATA 2
     else if (schermata === 2) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("A child marriage is a formal marriage \n or informal union in which at least one person \n is under 18 years of age.", width / 2, height/2 -150);
+
+    disegnaTesto("A child marriage is a formal marriage \n or informal union in which at least one person \n is under 18 years of age.", height/2 -150);
 
     fill("#C795D6");
     noStroke();
@@ -114,281 +131,63 @@ function draw() {
     textStyle(BOLD);
     textSize(60);
     text("And it doesn’t just belong to the past, \n as many often think.", width/2, height/2 +65);
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
   } 
   
-    //SCHERMATA 3
+     //SCHERMATA 3
     else if (schermata === 3) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("We analyzed the latest data \nfor 149 Countries and Territories.\n Each one is a marble.", width / 2, height / 2 - 115);
 
-    let altezzaImmagine = height * 0.10;
-    let proporzione = imgTrePallini.width / imgTrePallini.height;
-    let larghezzaImmagine = altezzaImmagine * proporzione;
-
-    imageMode(CENTER);
-    image(imgTrePallini, width / 2, height * 0.70, larghezzaImmagine, altezzaImmagine);
-    imageMode(CORNER);
-
-    
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    disegnaTesto("We analyzed the latest data \nfor 149 Countries and Territories.\n Each one is a marble.", height / 2 - 115);
+    disegnaImmagine(imgTrePallini, 0.10, 0.70);
   } 
 
-   //SCHERMATA 4 
-   else if (schermata === 4) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("Every drawing on the marble is unique,\n as it represents the statistics \nof the Country or Territory.", width / 2, height / 2-115);
+    //SCHERMATA 4 
+    else if (schermata === 4) {
 
-    let altezzaImmagine = height * 0.10;
-    let proporzione = imgBigliaSingola.width / imgBigliaSingola.height;
-    let larghezzaImmagine = altezzaImmagine * proporzione;
-
-    imageMode(CENTER);
-    image(imgBigliaSingola, width / 2, height * 0.70, larghezzaImmagine, altezzaImmagine);
-    imageMode(CORNER);
-
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    disegnaTesto("Every drawing on the marble is unique,\n as it represents the statistics \nof the Country or Territory.", height / 2-115);
+    disegnaImmagine(imgBigliaSingola, 0.10, 0.70);
   } 
 
-//SCHERMATA 4 (parte due) 
+// //SCHERMATA 4 (parte due) 
    else if (schermata === 5) {
     
-    let altezzaImmagine = height * 0.60;
-    let proporzione = imgComposizioneBiglie.width / imgComposizioneBiglie.height;
-    let larghezzaImmagine = altezzaImmagine * proporzione;
-
-    imageMode(CENTER);
-    image(imgComposizioneBiglie, width / 2, height * 0.50, larghezzaImmagine, altezzaImmagine);
-    imageMode(CORNER);
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    disegnaImmagine(imgComposizioneBiglie, 0.60, 0.50);
   }
 
 
 
-   //SCHERMATA 5 
-   else if (schermata === 6) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("Each jar represents a continent.", width / 2, height / 2-200);
-
-   
-    let altezzaImmagine = height * 0.42;
-    let proporzione = imgBarattoloBiglie.width / imgBarattoloBiglie.height;
-    let larghezzaImmagine = altezzaImmagine * proporzione;
-
-
-    imageMode(CENTER);
-    image(imgBarattoloBiglie, width / 2, height * 0.56, larghezzaImmagine, altezzaImmagine);
-    imageMode(CORNER);
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    //SCHERMATA 5 
+    else if (schermata === 6) {
+    disegnaTesto("Each jar represents a continent.", height / 2 - 200);
+  
+    disegnaImmagine(imgBarattoloBiglie, 0.42, 0.56);
   } 
 
-   //SCHERMATA 6 
-   else if (schermata === 7) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("Each jar represents a continent. \nEach marble represents a Country.", width / 2, height / 2-150);
-
-    let altezzaImmagine = height * 0.30; //setto l'altezza massima dell'immagine
-    let proporzione = imgBigliaSingola.width / imgBigliaSingola.height; //in questo modo riesco a ridimensionarla, in modo da non distorcerla, stabilendo rapporto tra altezza e larghezza dell'img
-    let larghezzaImmagine = altezzaImmagine * proporzione; //calcolo la larghezza dell'imagine moltiplando l'altezza per le proprzioni, sennò si schiaccerebbe/allungherebbe
-
-    imageMode(CENTER); //in questo modo le coordinate x e y dell'immagine sono quelle centrali
-    image(imgBigliaSingola, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine); //mette l'immagine in posizione
-    imageMode(CORNER); //rimetto le coordinate nell'angolo, sennò se poi dovessi mettere un'immagine in un'altra schermata parte dal centro
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    //SCHERMATA 6 
+    else if (schermata === 7) {
+    disegnaTesto("Each jar represents a continent. \nEach marble represents a Country.", height / 2-150);
+    disegnaImmagine(imgBigliaSingola, 0.30, 0.65);
   } 
 
-  //SCHERMATA 6 (seconda parte)
+   //SCHERMATA 6 (seconda parte)
    else if (schermata === 8) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("Each jar represents a continent. \nEach marble represents a Country.", width / 2, height / 2-150);
-
-    let altezzaImmagine = height * 0.30;
-    let proporzione = imgBigliaPallini1.width / imgBigliaPallini1.height;
-    let larghezzaImmagine = altezzaImmagine * proporzione;
-
-
-    imageMode(CENTER);
-    image(imgBigliaPallini1, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine);
-    imageMode(CORNER);
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    disegnaTesto("Each jar represents a continent. \nEach marble represents a Country.", height / 2-150);
+    disegnaImmagine(imgBigliaPallini1, 0.30, 0.65);
   } 
 
    //SCHERMATA 7 
    else if (schermata === 9) {
-    fill("#FFFCF2");
-    textFont("Stack Sans Headline");
-    textStyle(NORMAL);
-    textSize(60);
-    text("Each jar represents a continent. \nEach marble represents a Country.\nEach dot represents a person in a hundred.", width / 2, height / 2-150);
-
-    let altezzaImmagine = height * 0.30;
-    let proporzione = imgBigliaPallini2.width / imgBigliaPallini2.height;
-    let larghezzaImmagine = altezzaImmagine * proporzione;
-
-    
-    imageMode(CENTER);
-    image(imgBigliaPallini2, width / 2, height * 0.65, larghezzaImmagine, altezzaImmagine);
-    imageMode(CORNER);
-
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
-
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaGiuX, frecciaGiuY, larghezzaFreccia, altezzaFreccia, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↓", frecciaGiuX + larghezzaFreccia / 2, frecciaGiuY + altezzaFreccia / 2);
+    disegnaTesto("Each jar represents a continent. \nEach marble represents a Country.\nEach dot represents a person in a hundred.", height / 2-150);
+    disegnaImmagine(imgBigliaPallini2, 0.30, 0.65);
   } 
 
   //SCHERMATA 8 
    else if (schermata === 10) {
-    // disegno dei bottoni
-    fill("#461E4C")
-    stroke("#FFFCF2");
-    rect(frecciaSuX, frecciaSuY, larghezzaFrecciaSu, altezzaFrecciaSu, 8);
-    fill("#FFFCF2");
-    textFont("Poppins");
-    textSize(20);
-    text("↑", frecciaSuX + larghezzaFrecciaSu / 2, frecciaSuY + altezzaFrecciaSu / 2);
 
     fill("#461E4C")
     stroke("#FFFCF2");
+    strokeWeight(1.5);
     rect(discoverX, discoverY, larghezzaDiscover, altezzaDiscover, 8);
+    noStroke();
     fill("#FFFCF2");
     textFont("Stack Sans Headline");
     textSize(40);
@@ -396,25 +195,83 @@ function draw() {
   }
 }
 
+//disegna tutti i testi uguali
+function disegnaTesto(contenuto, y, dimensione = 60) {
+  fill("#FFFCF2");
+ textFont("Stack Sans Headline") 
+ textSize(dimensione);
+ text(contenuto, width / 2, y);
+}
+
+//disegna tutte le immagini uguali
+function disegnaImmagine(img, altezzaPerc, yPerc){
+  let altezzaImmagine = height * altezzaPerc;
+  let proporzione = img.width / img.height; // così non si modificano le proporzioni delle immagini
+  let larghezzaImmagine = altezzaImmagine * proporzione;
+
+  imageMode(CENTER);//prendo le coordinate dal centro dell'immagine
+  image(img, width / 2, height * yPerc, larghezzaImmagine, altezzaImmagine);
+  imageMode(CORNER); //rimetto le cordinate a partire dall'angolo
+}
+
+function disegnaFreccia(x, y, larghezza, altezza, simbolo){
+  fill("#461E4C");
+  stroke("#FFFCF2");
+  strokeWeight(1.5);
+  rect(x, y, larghezza, altezza, 8);
+  noStroke();
+  fill("#FFFCF2");
+  textFont("Poppins");
+  textStyle(NORMAL);
+  textSize(20);
+  text(simbolo, x + larghezza / 2, y + altezza / 2);
+}
+
+function mouseWheel(event){
+  posizioneVerso = posizioneVerso + event.delta * sensibilità; //sposto la posizione in base a quanto ha scrollato l'utente
+  
+  //segno in che direzione sta andando
+  if(event.delta > 0){
+    direzioneScroll = 1; //scroll verso il basso
+  } else {
+    direzioneScroll = -1; //scroll verso l'alto
+  }
+
+  //posizioneverso non può andare sotto la prima schermata
+  if(posizioneVerso < 0){
+    posizioneVerso = 0;
+  }
+
+  //posizioneVerso non può andare oltre l'ultima schermata
+  if(posizioneVerso > ultimaSchermata){
+    posizioneVerso = ultimaSchermata;
+  }
+
+  ultimoScroll = millis();
+  staScrollando = true;
+
+  return false; //blocca lo scroll di default del browser
+}
 
 function mousePressed() {
-
-  ////dico quello che succede al click del bottone con la freccia in su nelle prime sette schermate
-  if (schermata > 0) {
+let schermataVicina = round(posizioneVerso);
+//freccia in su, vado alla schermata precedente
+  if (schermataVicina > 0) {
     if (mouseX > frecciaSuX && mouseX < frecciaSuX + larghezzaFrecciaSu && mouseY > frecciaSuY && mouseY < frecciaSuY + altezzaFrecciaSu) {
-      schermata--;
+      posizioneVerso = schermataVicina - 1;
+      staScrollando = false;
     }
   }
 
-  //dico quello che succede al click del bottone con la freccia in giu nelle prime sette schermate
-  if (schermata < 10) {
+//freccia in giu, vado alla schermata successiva
+  if (schermataVicina < ultimaSchermata) {
     if (mouseX > frecciaGiuX && mouseX < frecciaGiuX + larghezzaFreccia && mouseY > frecciaGiuY && mouseY < frecciaGiuY + altezzaFreccia) {
-      schermata++; //se si clicca all'interno del bottone, si passa alla schermata successiva
-    }
+      posizioneVerso = schermataVicina + 1;
+      staScrollando = false;    }
   }
 
   //dico quello che succede al click del bottone con discover more nellìultima schermata schermata
-  if (schermata === 10) {
+  if (posizione > ultimaSchermata - 0.05) {
     if (mouseX > discoverX && mouseX < discoverX + larghezzaDiscover && mouseY > discoverY && mouseY < discoverY + altezzaDiscover) {
       window.location.href = "homepage.html"; //se il click è nel bottone, allora si passa alla homepage
     }
