@@ -401,7 +401,7 @@ datiBiglie = new Float32Array(fotogrammi * numeroBiglie * 3);
 //disegna tutti i testi uguali
 function disegnaTesto(contenuto, y, dimensione = 60) {
   fill("#FFFCF2");
- textFont("Stack Sans Headline") 
+ textFont("Blinker"); 
  textSize(dimensione);
  text(contenuto, width / 2, y);
 }
