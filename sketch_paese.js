@@ -467,31 +467,26 @@ function mousePressed(){
   }
 }
 
-//click sul pallino bianco fa cambiare da girls a boys o viceversa 
+//interruttore visione girls/boys
 function mouseReleased(){
  
   let scala = min(width/1920, height/1080);
+
+  let x = switchX * scala;
+  let y = switchY * scala;
+  let w = switchW * scala;
   let h = switchH * scala;
-  let diametroCursore = h - 6 * scala; //stesso diametro del pallino disegnato
 
-  //centro del pallino bianco
-  let cx;
-  if (vista === "girls") {
-    cx = switchX * scala + h / 2;
-  } else {
-    cx = (switchX + switchW) * scala - h / 2;
-  }
-  let cy = switchY * scala + h / 2;
-
-  //se clicco  il pallino cambia vista
-  if (dist(mouseX, mouseY, cx, cy) < diametroCursore / 2) {
-    if (vista === "girls") {
-      vista = "boys";
-    } else {
+  //se sinistra allora vista girls, se destra allora vista boys 
+  if (mouseX >= x && mouseX <= x + w && mouseY >= y - 50 * scala && mouseY <= y + h) {
+    if (mouseX < x + w / 2) {
       vista = "girls";
+    } else {
+      vista = "boys";
     }
   }
 }
+
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
