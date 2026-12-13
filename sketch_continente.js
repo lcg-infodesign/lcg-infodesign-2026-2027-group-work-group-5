@@ -145,12 +145,12 @@ function aggiornaLayout() {
   ui.mobile = width < 768; //true se la larghezza della finestra è minore di 768px
   ui.scala = constrain(width / 1440, 0.45, 1.15); //serve a far crescere o rimpicciolire testi e spazi in modo proporzionale allo schermo stando però tra i due estremi
 
-  //nome continente e descrizione a dx
-  ui.xTesto = ui.mobile ? 16 : max(32, 76 * ui.scala); //su mobile mette 16px da sx, altrimenti fa una scala in base alla larghezza dello schermo ma con un minimo di 32px
-  ui.yTitolo = max(95, 100 * ui.scala);
-  ui.sizeTitolo = 90 * ui.scala;
-  ui.yDesc = ui.yTitolo + ui.sizeTitolo + 5 * ui.scala;
-  ui.sizeDesc = max(13, 15 * ui.scala);
+  //nome continente e descrizione a sx
+  ui.xTesto = ui.mobile ? 16 : max(32, 52 * ui.scala); //su mobile mette 16px da sx, altrimenti fa una scala in base alla larghezza dello schermo ma con un minimo di 32px
+  ui.yTitolo = ui.mobile ? max(95, 100 * ui.scala) : 115 * ui.scala;
+  ui.sizeTitolo =  ui.mobile ? max(36, 54 * ui.scala) : 78 * ui.scala;
+  ui.yDesc = ui.yTitolo + ui.sizeTitolo + 8 * ui.scala;
+  ui.sizeDesc = ui.mobile ? 13 : 14.5 * ui.scala;
 
   let fineDescrizione = ui.yDesc + ui.sizeDesc * 1.25 * 4; //stima dove finisce il blocco di descrizione così i filtri possono posizionarsi sotto
 
@@ -166,7 +166,7 @@ function aggiornaLayout() {
     ui.pillolaW = 128 * ui.scala;
     ui.pillolaH = 26 * ui.scala;
     ui.pillolaGap = 10 * ui.scala;
-    ui.filtroY = max(340, fineDescrizione + 36);
+    ui.filtroY = max(340, fineDescrizione + 120);
   }
 
   ui.yRipiano = height - ui.altezzaMobile - ui.spessoreRipiano; //calcola l'altezza del ripiano partendo dal fondo dello schermo
