@@ -166,7 +166,7 @@ function aggiornaLayout() {
     ui.pillolaW = 128 * ui.scala;
     ui.pillolaH = 26 * ui.scala;
     ui.pillolaGap = 10 * ui.scala;
-    ui.filtroY = max(340, fineDescrizione + 120);
+    ui.filtroY = max(340, fineDescrizione + 95);
   }
 
   ui.yRipiano = height - ui.altezzaMobile - ui.spessoreRipiano; //calcola l'altezza del ripiano partendo dal fondo dello schermo
