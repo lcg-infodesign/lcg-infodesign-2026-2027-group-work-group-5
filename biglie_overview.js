@@ -91,6 +91,7 @@ function calcolaDatiBigliaPaese(table, nomePaese) {
   return {
     pct18: pct18,
     pct15: pct15,
+    pallini: pallini100,
     maschi18: maschi18,
     R: R,
     coloreSfondo: coloreSfondoDaPercentuale(pct18),
