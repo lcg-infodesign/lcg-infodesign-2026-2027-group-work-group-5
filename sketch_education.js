@@ -1,18 +1,20 @@
 let iconaInfo, iconaTeam; //icone menu
 let continente = "Africa"; //continente letto dall'url da cui si è arrivati
 
+let totalePaese = null; //legge la fascia del paese per lo sfondo
+
 let myTable;
 let selectedCountry = "";
 
 //percentuali urban e rural
-let noEducation = 0;
-let primary = 0;
-let secondary = 0;
+let noEducation = null;
+let primary = null;
+let secondary = null;
 
 
 //colori pagina
 let coloreTesto = "#FFFCF2";
-let colorePallinoVuoto = "#4D3D63"; //pallini non colorati
+let colorePallinoVuoto = [255, 252, 242, 25]; //pallini non colorati
 let coloreBottoni = "#7A4E2D"; //marrone targhette 
 
 let descrizione = "Here each marble represents a sample of girls with a different level of education. The highlighted part shows the percentage of girls in that sample who were married before the age of 18.";
@@ -89,6 +91,9 @@ function percentualiIstruzione(){
         if (disaggregationVal === "Secondary or higher"){
           secondary = valNumero;
         }
+        if (disaggregationVal === "Total") {
+          totalePaese = valNumero; //dato del paese per lo sfondo
+        }
         console.log(areaVal, disaggregationVal)
       }
     }
@@ -148,21 +153,21 @@ function draw(){
 
   //numeri laterali in grande
   let testoNoEducation = "";
-  if(noEducation !== 0){
+  if(noEducation !== null){
     testoNoEducation = noEducation + "%";
   }else{
     testoNoEducation = "No data"
   }
 
   let testoPrimary = "";
-  if(primary !== 0){
+  if(primary !== null){
     testoPrimary = primary + "%";
   }else{
     testoPrimary = "No data"
   }
 
   let testoSecondary = "";
-  if(secondary !== 0){
+  if(secondary !== null){
     testoSecondary = secondary + "%";
   }else{
     testoSecondary = "No data"
@@ -180,10 +185,15 @@ function draw(){
 }
 
 function disegnaBiglia(centerX, centerY, percentuale, colore, scala){
-    stroke(200, 210, 220, 150); //bordo neutro 
-  strokeWeight(2 * scala);
-  fill(160, 180, 200, 90); //sfondo grigio-azzurro
+    
+  stroke(coloreSfondoDaPercentuale(totalePaese));
+  strokeWeight(5 * scala);
+
+  let sfondoTrasparente = color(coloreSfondoDaPercentuale(totalePaese));
+  sfondoTrasparente.setAlpha(140);
+  fill(sfondoTrasparente);
   circle(centerX, centerY, 450 * scala);
+
   noStroke();
 
    let diametroPallino = 34 * scala;

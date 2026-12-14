@@ -122,7 +122,7 @@ function calcolaCurvaDaPercentuale(pallini100, pct, R, tipo = "donne") { //tiene
   }
 
   let listaColonne = Object.values(colonne).sort((a, b) => a.x - b.x); //object.value è una funzione che estrae tutti gli oggetti colonne, ordinati da sinstra a destra in base alle coordinate X
-  let semiSpessore = 14; //questo valore serve a far si che la fascia colorata non passi esattamente dalla Y del centro dei pallini,ma da una più spostata in alto, in modo che non si intraveda il semipallino che sborda
+  let semiSpessore = 9; //questo valore serve a far si che la fascia colorata non passi esattamente dalla Y del centro dei pallini,ma da una più spostata in alto, in modo che non si intraveda il semipallino che sborda
   let sopra = []; //contiene i punti del bordo superiore della fascia
   let sotto = []; //contiene i punti del bordo inferiore
 

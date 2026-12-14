@@ -1,16 +1,18 @@
 let iconaInfo, iconaTeam; //icone menu
 let continente = "Africa"; //continente letto dall'url da cui si è arrivati
 
+let totalePaese = null; //legge la fascia del paese per lo sfondo
+
 let myTable;
 let selectedCountry = "";
 
 //percentuali urban e rural
-let urban = 0;
-let rural = 0;
+let urban = null;
+let rural = null;
 
 //colori pagina
 let coloreTesto = "#FFFCF2";
-let colorePallinoVuoto = "#4D3D63"; //pallini non colorati
+let colorePallinoVuoto = [255, 252, 242, 25]; //pallini non colorati
 let coloreBottoni = "#7A4E2D"; //marrone targhette 
 
 let descrizione = "Here each marble represents a sample of girls living in a different area. The highlighted part shows the percentage of girls in that sample who were married before the age of 18.";
@@ -84,6 +86,9 @@ function percentualiResidenza(){
         if (disaggregationVal === "Rural") {
           rural = valNumero;
         }
+        if (disaggregationVal === "Total") {
+          totalePaese = valNumero; //dato del paese per lo sfondo
+        }
       }
     }
   }
@@ -141,14 +146,14 @@ function draw(){
 
   //numeri sopra biglie
   let testoUrban = "";
-  if(urban !== 0){
+  if(urban !== null){
     testoUrban = urban + "%";
   }else{
     testoUrban = "No data";
   }
 
   let testoRural = "";
-  if(rural !== 0){
+  if(rural !== null){
     testoRural = rural + "%";
   }else{
     testoRural = "No data";
@@ -164,10 +169,15 @@ function draw(){
 }
 
 function disegnaBiglia(centerX, centerY, percentuale, colore, scala){
-    stroke(200, 210, 220, 150); //bordo neutro 
-  strokeWeight(2 * scala);
-  fill(160, 180, 200, 90); //sfondo grigio-azzurro
+  
+  stroke(coloreSfondoDaPercentuale(totalePaese));
+  strokeWeight(5 * scala);
+
+  let sfondoTrasparente = color(coloreSfondoDaPercentuale(totalePaese));
+  sfondoTrasparente.setAlpha(140);
+  fill(sfondoTrasparente);
   circle(centerX, centerY, 450 * scala);
+  
   noStroke();
 
    let diametroPallino = 34 * scala;

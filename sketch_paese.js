@@ -2,23 +2,34 @@ let iconaInfo, iconaTeam; //icone menu
 
 let myTable;
 let selectedCountry = "";
-let valorePercentualeSotto18 = 0;
-let valorePercentualeSotto15 = 0;
-let valorePercentualeMaschi = 0; 
+let valorePercentualeSotto18 = null; //partono da null e non da 0 perchè indica l'assenza di valori
+let valorePercentualeSotto15 = null;
+let valorePercentualeMaschi = null; 
 
 let vista = "girls"; //decide quale vista è attiva all'inizio
 let vistaUnder = "sotto18"; //per modificare la pagina dopo il click sullo slider
 
 let continente = "Africa";
 
+//toggle per cambiare visualizzazione della biglia
+let vistaBiglia = "pallini"; //astratta è invece uguale al barattolo
+let larghezzaToggle = 236; 
+let altezzaToggle = 74;
+let datiBiglia; //per disegnare la biglia astratta
+let iconaBiglia, iconaGrafico; //icone toggle
+let coloreIconaSpenta = "#8E7297";
+
 //colori della pagina
 let coloreSfondo = "#461E4C";
 let coloreTesto = "#FFFCF2";
-let colorePallinoVuoto = "#4D3D63"; //pallini non colorati
+let colorePallinoVuoto = [255, 252, 242, 25]; //pallini non colorati
 let coloreBottoni = "#7A4E2D"; //marrone targhette 
 
 let descrizioneGirls = "Here 100% represents a sample of girls. The highlighted part shows the percentage of girls who were married before the age of 18.";
 let descrizioneBoys = "Here 100% represents a sample of boys. The highlighted part shows the percentage of boys who were married before the age of 18.";
+
+let chiarimentoGirls = "This view is approximate. Between 5% and 9% the band always covers about 11% of the marble; from 10% upwards it can look up to 3 points larger than the real value. For exact values, switch to the dot view.";
+let chiarimentoBoys = "This view is approximate. Each dot is one boy in a hundred, but the marble shows at most 11 dots. For exact values, switch to the dot view.";
 
 let legenda18 = "girls married before 18";
 let legenda15 = "girls married before 15";
@@ -67,6 +78,10 @@ async function setup() {
 }
 
   percentualePaese();
+
+  datiBiglia = calcolaDatiBigliaPaese(myTable, selectedCountry); //stessa funzione delle biglie dei barattoli che calcola com'è fatta la biglia
+  iconaBiglia = await loadImage("assets/icone/biglia_astratta.svg");
+  iconaGrafico = await loadImage("assets/icone/grafico.svg");
 
   //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
   //a sinistra il bottone per tornare indietro di una pagina (home, oppure continente)
@@ -158,10 +173,10 @@ function draw() {
   //testo percentuale sotto i 18 (femmine o maschi in base alla vista)
   let testoValoreSotto18 = "";
 
-  if (pct18Attuale) { // controlla se esiste una percentuale valida
-    testoValoreSotto18 = pct18Attuale + "%"; // se c'è, aggiunge il simbolo percentuale
-    } else {
-    testoValoreSotto18 = "0%"; // altrimenti scrive che non ci sono dati
+  if (pct18Attuale === null) { //se non ci sono valori mostra no data
+    testoValoreSotto18 = "No data";
+  } else { //se c'è un numero compreso lo 0 lo mostra
+    testoValoreSotto18 = pct18Attuale + "%";
   }
 
 
@@ -169,10 +184,17 @@ function draw() {
   let descrizione = isBoys ? descrizioneBoys : descrizioneGirls;
   let numeroGrande = testoValoreSotto18;
   let coloreNumero = isBoys ? coloriBiglie.ragazzi : coloriBiglie.ragazze18;
-  let frase = isBoys
-    ? pct18Attuale + "% of boys married before 18. Data on marriage before 15 is not available for boys"
-    : pct18Attuale + "% of girls married before 18, including " + pct15Attuale + "% who married before 15";
-
+  let frase;
+  if (pct18Attuale === null) { //sempre se non ci sono dati
+    frase = isBoys ? "There is no data on child marriage for boys in this country." : "There is no data on child marriage for girls in this country.";
+  } else if (isBoys) { //ragazzi con dati disponibili
+    frase = pct18Attuale + "% of boys married before 18. Data on marriage before 15 is not available for boys";
+  } else if (pct15Attuale === null) { //c'è il dato delle ragazze sotto i 18 ma non sotto i 15
+  frase = pct18Attuale + "% of girls married before 18. Data on marriage before 15 is not available";
+  } else { //ragazze con tutti dati disponibili
+    frase = pct18Attuale + "% of girls married before 18, including " + pct15Attuale + "% who married before 15";
+  }
+    
   textSize(19 * scala);
   textLeading(24 * scala);
   fill(coloreTesto);
@@ -185,7 +207,7 @@ function draw() {
   textFont("Blinker");
   textStyle(BOLD);
   fill(coloreNumero);
-  textSize(160 * scala);
+  textSize(pct18Attuale === null ? 100 * scala : 160 * scala); //siccome No data è più lungo cambia dimensione
   textAlign(CENTER, BASELINE);
   text(numeroGrande, centroDestraX, height * 0.49);
 
@@ -199,7 +221,7 @@ function draw() {
   text(frase, centroDestraX - larghezzaFrase / 2, height * 0.515, larghezzaFrase);
 
   //legenda
-  if (!isBoys) {
+  if (!isBoys && pct18Attuale !== null) {
     let diametroLegenda = 20 * scala;
     let spazioTesto = 12 * scala; //spazio tra  pallino e scritta
     let distanzaRighe = 30 * scala; 
@@ -225,16 +247,38 @@ function draw() {
     text(legenda15, xTesto, ySeconda);
   }
 
+  //chiarimento precisione biglia astratta
+  if (vistaBiglia === "astratta") {
+    let nota = isBoys ? chiarimentoBoys : chiarimentoGirls;
+    noStroke();
+    fill(255, 252, 242, 170);
+    textFont("Blinker");
+    textStyle(NORMAL);
+    textSize(15 * scala);
+    textLeading(20 * scala);
+    textAlign(CENTER, TOP);
+    text(nota, centroDestraX - larghezzaFrase / 2, height * 0.72, larghezzaFrase);
+  }
+
   //pallini
+  let diametroBiglia = 670 * scala;
   let centerX = width / 2;
-  let centerY = height * 0.57;
+  let centerY = yRipiano + 10 * scala - diametroBiglia / 2; //appoggia sul ripiano
 
-  //colore stroke che cambia in base alla percentuale, con il colore della pagina di insieme
+  if (vistaBiglia === "astratta") { //disegna la biglia astratta, se no quella a pallini
+    bigliaAstratta(centerX, centerY, 670 * scala, isBoys);
+  } else {
+
+  //bordo pieno con il colore della fascia del paese
   stroke(coloreSfondoDaPercentuale(valorePercentualeSotto18));
+  strokeWeight(5 * scala);
 
-  strokeWeight(2 * scala);
-  fill(80, 75, 120, 90); 
+  //sfondo dello stesso colore ma più trasparente per non sovrastare i pallini
+  let sfondoTrasparente = color(coloreSfondoDaPercentuale(valorePercentualeSotto18));
+  sfondoTrasparente.setAlpha(140);
+  fill(sfondoTrasparente);
   circle(centerX, centerY, 670 * scala);
+
   noStroke();
 
   let diametroPallino = 50 * scala;
@@ -325,8 +369,11 @@ function draw() {
     strokeWeight(1.5);
     circle(p.x, p.y, diametroPallino);
   }
+}
 
     interruttoreSwitch(scala);
+    toggleBiglia(scala);
+
 
   //le targhette si vedono solo sulle ragazze
   if (vista === "girls") {
@@ -336,6 +383,74 @@ function draw() {
   }
 
 }
+
+//biglia astratta con solo la decorazione della categoria attiva
+function bigliaAstratta(cx, cy, diametro, isBoys) {
+
+  let scalaBiglia = diametro / (datiBiglia.R * 2); //ingrandisce la biglia creata in biglie overview
+
+  push();
+  translate(cx, cy);
+  noStroke();
+  fill(coloreSfondoDaPercentuale(valorePercentualeSotto18)); //colore di sfondo della fascia del paese
+  clip(() => circle(0, 0, diametro)); //clip mask per quello che sborda
+  circle(0, 0, diametro);
+
+  if (isBoys) { //per i ragazzi mostra solo la decorazione rossa
+    disegnaStratoCurva(datiBiglia.fasciaMaschi18, diametro, scalaBiglia, coloriBiglie.ragazzi, 0.72);
+  } else { //disegna le decorazioni delle ragazze
+    disegnaStratoCurva(datiBiglia.fascia18, diametro, scalaBiglia, coloriBiglie.ragazze18, 1);
+    disegnaStratoCurva(datiBiglia.fascia15, diametro, scalaBiglia, coloriBiglie.ragazze15, 1);
+  }
+
+  pop();
+
+}
+
+function toggleBiglia(scala) {
+
+  push();
+  
+  let w = larghezzaToggle * scala;
+  let h = altezzaToggle * scala;
+  let x = width / 2 - w / 2; //centrato in larghezza
+  let y = yRipiano + spessoreRipiano + (altezzaMobile - h) / 2; //centrato in altezza
+
+  let diametroCerchio = h - 8 * scala; 
+  let cy = y + h / 2; //altezza dei due cerchi che evidenziano i bottoni
+  let cxSinistro = x + h / 2; //centro cerchio a sinistra
+  let cxDestro = x + w - h / 2; //centro cerchio a destra
+  let visioneAstratta = (vistaBiglia === "astratta"); //true se è selezionata la visione astratta
+
+  //pillola
+  fill(coloreSfondo);
+  stroke(coloreTesto);
+  strokeWeight(1.5);
+  rect(x, y, w, h, h / 2);
+
+  //cerchio sinistro lo sfondo diventa chiaro se è attivo
+  fill(visioneAstratta ? coloreTesto : coloreSfondo);
+  circle(cxSinistro, cy, diametroCerchio);
+
+  //stessa cosa ma per il destro
+  fill(!visioneAstratta ? coloreTesto : coloreSfondo);
+  circle(cxDestro, cy, diametroCerchio);
+
+  //icone diventano viola quando sono attive
+  let latoIcona = diametroCerchio * 0.6;
+  imageMode(CENTER);
+
+  tint(visioneAstratta ? coloreSfondo : coloreIconaSpenta);
+  image(iconaBiglia, cxSinistro, cy, latoIcona, latoIcona);
+
+  tint(!visioneAstratta ? coloreSfondo : coloreIconaSpenta);
+  image(iconaGrafico, cxDestro, cy, latoIcona, latoIcona);
+
+  pop();
+
+}
+
+
 
 function interruttoreSwitch (scala){
   let cursoreX;
@@ -476,6 +591,21 @@ function mouseReleased(){
   let y = switchY * scala;
   let w = switchW * scala;
   let h = switchH * scala;
+
+  //toggle visualizzazione biglia
+  let scalaLarghezzaToggle = larghezzaToggle * scala;
+  let scalaAltezzaToggle = altezzaToggle * scala;
+  let xToggle = width / 2 - scalaLarghezzaToggle / 2;
+  let yToggle = yRipiano + spessoreRipiano + (altezzaMobile - scalaAltezzaToggle) / 2;
+
+  if (mouseX >= xToggle && mouseX <= xToggle + scalaLarghezzaToggle && mouseY >= yToggle && mouseY <= yToggle + scalaAltezzaToggle) {
+    if (mouseX < xToggle + scalaLarghezzaToggle / 2) {
+      vistaBiglia = "astratta";
+    } else {
+      vistaBiglia = "pallini"
+    }
+  }
+  
 
   //se sinistra allora vista girls, se destra allora vista boys 
   if (mouseX >= x && mouseX <= x + w && mouseY >= y - 50 * scala && mouseY <= y + h) {
