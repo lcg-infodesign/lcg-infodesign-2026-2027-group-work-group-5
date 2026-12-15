@@ -148,7 +148,7 @@ async function setup() {
   preparaDatiContinenti();
   posizioniBarattoli();
 
-  let frecciaSu = creaBottone(margine, margine, iconaFreccia, 'introduzione.html', "Read again the introduction");
+  let frecciaSu = creaBottone(margine, margine, iconaFreccia, 'index.html', "Read again the introduction");
   select('img', frecciaSu).style('transform', 'rotate(90deg)'); //gira la freccia di 90gradi per far sì che punti in alto
 
   //bottoni menu: a destra sempre le pagine fisse (info e team, tranne quella in cui si è),
