@@ -20,15 +20,19 @@ let fasce = [
   { id: "50+%", colore: coloriBiglie.fascia51_100 }
 ];
 
+let titoloPagina = "The truth is..."
+let dimensioneTitolo = 60;
+let yTitolo=85;
+
 let larghezzaPillola = 128;
 let altezzaPillola = 26;
 let spazioPillole = 12; //spazio tra una pillola e l'altra
-let yEtichettaFiltro = 100; //per la scritta child marriage rate
-let yPillole = 128;
+let yEtichettaFiltro = 165; //per la scritta child marriage rate
+let yPillole = 200;
 
 //legenda dei motivi sulle biglie
-let yTitoloLegenda = 190; //titolo
-let yVociLegenda = 216; //le tre voci della elgenda
+let yTitoloLegenda = 265; //titolo
+let yVociLegenda = 300; //le tre voci della elgenda
 
 
 // colori biglie in corrispondenza alla fascia di età + prende il colore dalla variabile di biglie overview
@@ -92,17 +96,27 @@ let paesiConDati = {}; //oggetto per i paesi che hanno dati
 let datiBiglie = {}; //se l'oggetto ha dati, qui salvo i dati che interessano per disegnare la biglia
 
 function posizioniBarattoli() { //la funzione calcola dove mettere i barattoli nella finestra
-  let spaziaturaOrizzontale = larghezzaBarattolo + 30;
+  let scalaHome = constrain(windowWidth / 1440, 0.4, 1.15); //per rendere la pagina responsive, divido la larghezza dello schermo attuale per 1440, che è la dimensione desktop standard e dico di bloccare il risultato tra schermi molto stretti 0.4 e molto grandi
 
-  //rendo che posX sarà il centro, ed è dato dallo spazio occupato dai barattoli, fatto dai barattoli stessi e dalla spaziatura, tutto questo sottratto alla schermata
-  //e poi diviso per due per trovare il centro
-  let posX = (windowWidth - (5 * spaziaturaOrizzontale)) / 2;
+  larghezzaBarattolo = 260 * scalaHome; //ridimenisoni larghezza base del barattolo facendola in base alla scala
+  altezzaBarattolo = larghezzaBarattolo * (350 / 260); //così non schiaccio e deformo l'immagine
+  diametro = 36 * scalaHome;
 
-  //posizione ripiano che parte sempre dal fondo della finestra
+  
   yRipiano = windowHeight - altezzaMobile - spessoreRipiano;
 
-  //posizione barattoli dipendente dal ripiano
-  yBarattoli = yRipiano + 10 - altezzaBarattolo; 
+  
+  let spazioDisponibileSopraRipiano = yRipiano - (yVociLegenda + 25); //capisco quanto spazio libero cè in verticale dalla fine della legenda e il ripiano
+  if (altezzaBarattolo > spazioDisponibileSopraRipiano) {
+    altezzaBarattolo = max(90, spazioDisponibileSopraRipiano); //con max 90 in ogni caso non faccio sparire il barattolo
+    larghezzaBarattolo = altezzaBarattolo * (260 / 350);
+    diametro = larghezzaBarattolo * (36 / 260); //se il barattolo è più alto dello spazio libero che cè, quindi quando a finestra è bassa, allora accorcio la altezza del barattolo
+  }
+
+  yBarattoli = yRipiano + 10 - altezzaBarattolo;
+
+  let spaziaturaOrizzontale = larghezzaBarattolo + (30 * scalaHome); //distanza tra un barattolo e l'altro
+  let posX = (windowWidth - (5 * spaziaturaOrizzontale - (30 * scalaHome))) / 2; //calcolo il punto di partenza a sinistra e centro tutti i 5 baratoli
 
   //scrivo la posizione di ogni continente -- ogni volta che vado avanti col continente, passo nel barattolo (nello spazio) successivo
   xAfrica = posX + 0 * spaziaturaOrizzontale;
@@ -110,6 +124,12 @@ function posizioniBarattoli() { //la funzione calcola dove mettere i barattoli n
   xAsia = posX + 2 * spaziaturaOrizzontale;
   xEuropa = posX + 3 * spaziaturaOrizzontale;
   xOceania = posX + 4 * spaziaturaOrizzontale;
+
+  let scala = constrain(windowWidth / 1440, 0.4, 1.15);
+  dimensioneTitolo = 60 * scalaHome;
+  larghezzaPillola = 128 * scalaHome;
+  altezzaPillola = 26 * scalaHome;
+  spazioPillole = 12 * scalaHome;
 }
 
 async function setup() {
@@ -438,8 +458,24 @@ function disegnaFiltro() {
   }
 }
 
+function disegnaTitolo(){
+  let xInizio = max(margine, xAfrica);
+
+  push();
+  noStroke();
+  fill(coloreTesto);
+  textAlign(LEFT, TOP);
+  textStyle(BOLD);
+  textSize(dimensioneTitolo);
+  text(titoloPagina, xInizio, yTitolo);
+  pop();
+}
+
 function draw() {
   background("#461E4C");
+
+  //titolo
+  disegnaTitolo();
 
   //pillole filtro
   disegnaFiltro();
