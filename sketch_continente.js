@@ -597,8 +597,8 @@ function disegnaBarreContinente() {
   let yBase = ui.yRipiano - 10; //linea orizzontale da cui partono le barre
 
   //tutte queste variabili calcolano lo spazio disponibile per le barre a destra delle pillole filtro
-  let margineSinistro = ui.mobile ? 20 : 260 * ui.scala;
-  let margineDestro = ui.mobile ? 20 : 195 * ui.scala;
+  let margineSinistro = ui.mobile ? 20 : 80 * ui.scala;
+  let margineDestro = ui.mobile ? 20 : 60 * ui.scala;
   let xSinistra = ui.filtroX + ui.pillolaW + margineSinistro;
   let xDestraGrafico = max(xSinistra + 120, width - margineDestro);
   let larghezzaGrafico = max(120, xDestraGrafico - xSinistra);
@@ -606,8 +606,21 @@ function disegnaBarreContinente() {
   let altezzaMaxBarra = max(140, yBase - 300 * ui.scala); //altezza massima delle barre
 
   let passo = larghezzaGrafico / max(1, listaBarre.length); //divide la larghezza del grafico per il numero di paesi
-  let larghezzaBarra = max(2.5, min(12, passo * 0.42)); //calcola lo spessore di ogni barra come 42 % del passo ,a mettendo dei limiti
+  let larghezzaBarra = max(3, min(18, passo * 0.55)); //calcola lo spessore di ogni barra come 42 % del passo ,a mettendo dei limiti
 
+  //linee guida orizzontali per grafico a barre
+  for (let g of [25, 50, 75]) { //si ripete tre volte con il 25, 50, 75
+    let yLinea = yBase - (g / 80) * altezzaMaxBarra //segue le proporzioni delle barre
+    stroke(255, 252, 242, 40); 
+    strokeWeight(1);
+    line(xSinistra, yLinea, xDestraGrafico, yLinea);
+
+    noStroke();
+    fill(255, 252, 242, 150);
+    textAlign(RIGHT, CENTER);
+    textSize(12);
+    if (!ui.mobile) text(g + "%", xSinistra - 10, yLinea); //su mobile si toglie l'etichetta che interferisce con le pillole
+  }
 
   for (let i = 0; i < listaBarre.length; i++) { //scorre tutti i paesi 
     let item = listaBarre[i];
@@ -618,7 +631,7 @@ function disegnaBarreContinente() {
     let hBarra = 0; //inizialmente è zero
     if (haValore) { //Se il paese ha un valore
       let proporzione = min(1, item.valore / 80);
-      hBarra = (item.valore > 0) ? max(6, proporzione * altezzaMaxBarra) : 2; //calcola l'altezza in pixel della barra (in base alla proporzione)
+      hBarra = max(larghezzaBarra, proporzione * altezzaMaxBarra); //la barra non è mai più bassa del suo spessore
     }
 
     let yBarra = yBase - hBarra; //coordinata della punta superiore della barr
@@ -633,16 +646,20 @@ function disegnaBarreContinente() {
     let attivaFiltro = restaAccesa(item.paese); //vale true se questo paese rientra nel filtro attualmente selezionato
     let isHovered = (item.paese === hoveredCountry); //vale true solo per il paese su cui c'è il mouse in questo momento
 
-    noStroke();
-    if (!haValore) { //se non ha dati
-      fill(coloriUI.testo);
-      circle(xCentro, yBase - 3, min(6, max(3, larghezzaBarra))); //disegna un cerchio
-    } else { //se ha dati
-      if (isHovered) fill(coloreSfondoDaPercentuale(item.valore)); //il colore è legato alla parcentuale se è in hover
-      else if (attivaFiltro) fill(255, 252, 242, 165); //semitrasparente se rispetta il fitlro attivo
-      else fill(255, 252, 242, 45); //molto tenue se è spento il filtro
+    let coloreBarre = color(haValore ? coloreSfondoDaPercentuale(item.valore) : coloriBiglie.noData); //colore della fascia per le barre
+    if (!attivaFiltro) coloreBarre.setAlpha(45); //più trasparente se non è attivo dal filtro
+    fill(coloreBarre);
 
-      rect(xBarra, yBarra, larghezzaBarra, hBarra, larghezzaBarra / 2, larghezzaBarra / 2); //diesgna il rettangolo della barra
+    noStroke();
+    if (isHovered) { //bordo chiaro sulla barra in hover
+      stroke(coloriUI.testo);
+      strokeWeight(1.5);
+    }
+
+    if(!haValore) { //se non ha dati
+      circle(xCentro, yBase - 3, min(6, max(3, larghezzaBarra))); //se non ha dati disegna un cerchio
+    } else {
+      rect(xBarra, yBarra, larghezzaBarra, hBarra, larghezzaBarra / 2); //se ha dati c'è la barra
     }
   }
 
