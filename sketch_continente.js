@@ -622,6 +622,34 @@ function disegnaBarreContinente() {
     if (!ui.mobile) text(g + "%", xSinistra - 10, yLinea); //su mobile si toglie l'etichetta che interferisce con le pillole
   }
 
+  //riga per la media
+  let somma = 0; //per sommare tutte le percentuali dei paesi
+  let conteggioPaesiValidi = 0; //per contare QUANTI ( e non quali con le variabili che già ho) paesi hanno dati validi
+
+  for(let item of listaBarre){ //scorro gli elementi di listabarre, e ognuno lo chiamo item, ogni item è un oggetti con nome del paese e valore (della percentuale)
+    if(item.valore!== null){ //controllo che il paese non sia nullo, quindi vuoto
+      somma= somma + item.valore; //ogni volta, sommo il valore di ogni paese, ma devo farlo uno per uno, quindi ogni volta alla somma precedente aggiungo di nuovo il velore del paese seguente, finche i paesi (quindiil ciclo) non sono finiti
+      conteggioPaesiValidi++; //se il paese ha dati, il conteggio aumenta (il numero di paesi con dati aumenta di uno)
+    } //conteggio mi serve cosi so per quale numero dividere la somma finale
+  }
+
+  if (conteggioPaesiValidi>0){
+    let media = somma/conteggioPaesiValidi;
+    let yMedia= yBase-(media/80)*altezzaMaxBarra; //uso le coordinate delle altre righe del grafico 
+
+    stroke(coloriUI.targa);
+    strokeWeight(2);
+    line(xSinistra, yMedia, xDestraGrafico, yMedia);
+
+    noStroke();
+    fill(coloriUI.targa);
+    textAlign(LEFT,BOTTOM);
+    textSize(12);
+    text("Avg: " + round(media)+"%", xSinistra -52, yMedia+7.5);
+  }
+
+
+
   for (let i = 0; i < listaBarre.length; i++) { //scorre tutti i paesi 
     let item = listaBarre[i];
     let xCentro = xSinistra + i * passo + passo / 2; //centro della barra di ogni singolo paese
