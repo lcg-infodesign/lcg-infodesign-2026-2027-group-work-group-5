@@ -99,10 +99,6 @@ let yInfoPaese = 440;
 
 let imgBarattolo;
 
-//per la responsivness
-let scalaUI = 1;
-let isMobileLayout = false;
-
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -147,9 +143,6 @@ async function setup() {
   let larghezzaRicerca = width - xRicerca - (diametroBottone * 2 + margine * 3/2) - margine;
   
   ricercaPaesi(xRicerca, margine, larghezzaRicerca, paesiContinente);
-
-  //devo far diventare home.svg un'immagine (non una stringa)per disegnarla dentro il toggle
-  iconaHome = await loadImage("assets/icone/home.svg");
 
   aggiornaPosizioneInfoPaese();
   aggiornaLayoutResponsive()
@@ -363,63 +356,38 @@ function disegnaToggleVista() {
 
   toggleHover = mouseX > xToggle && mouseX < xToggle + wToggle && mouseY > yToggle && mouseY < yToggle + hToggle; //diventa true se il cursore è dentro quel rettangolo
 
-  // disegna pillola esterna con bordo chiaro
+  // pillola esterna
   fill(62, 22, 68);
   stroke("#FFFCF2");
   strokeWeight(1.2);
   rect(xToggle, yToggle, wToggle, hToggle, hToggle / 2);
 
-  let diametroCerchio = hToggle - 4;
-  let cyToggle = yToggle + hToggle / 2; //altezza dei cerchi dentro la pillola
-  let cxSinistro = xToggle + hToggle / 2; //centro orizzontale del cerchio a sx
-  let cxDestro = xToggle + wToggle - hToggle / 2; // e del cerchio a dx
-
   let isBiglie = (modalitaVista === "biglie"); //isBiglie vale true quando modalitaVista è "biglie", e false quando è "barre"
+  let wMetà = (wToggle - 6) / 2;
+  let yMetà = yToggle + 3;
+  let hMetà = hToggle - 6;
 
-  // cerchio sinistro
-  if (isBiglie) {
-    fill("#FFFCF2"); //se il cerchio è attivo è chiaro...
-    stroke("#FFFCF2");
-    strokeWeight(1.5);
-  } else {
-    fill(62, 22, 68); //...altrimenti è scuro
-    stroke("#FFFCF2");
-    strokeWeight(1.2);
-  }
-  circle(cxSinistro, cyToggle, diametroCerchio);
 
-  //cerchio destro 
-  if (!isBiglie) {
-    fill("#FFFCF2");
-    stroke("#FFFCF2");
-    strokeWeight(1.5);
-  } else {
-    fill(62, 22, 68);
-    stroke("#FFFCF2");
-    strokeWeight(1.2);
-  }
-  circle(cxDestro, cyToggle, diametroCerchio);
+  // lato sinistro
+  noStroke();
+  fill(isBiglie ? "#FFFCF2" : color(62, 22, 68));
+  rect(xToggle + 3, yMetà, wMetà, hMetà, hMetà / 2);
 
-  // icona sinistra barattolo
-  let latoIcona = diametroCerchio - 12;
-  if (iconaHome && iconaHome.width > 0) {
-    push();
-    imageMode(CENTER);
-    if (!isBiglie) {
-      tint("#FFFCF2");
-    } else {
-      noTint();
-    }
-    image(iconaHome, cxSinistro, cyToggle, latoIcona, latoIcona);
-    pop();
-  }
+  //lato destra
+  fill(!isBiglie ? "#FFFCF2" : color(62, 22, 68));
+  rect(xToggle + 3 + wMetà, yMetà, wMetà, hMetà, hMetà / 2);
 
-  // icona destra barre
-  stroke(isBiglie ? "#FFFCF2" : "#461E4C"); //il colore cambia in base a isBiglie
-  strokeWeight(2.5);
-  line(cxDestro - 7, cyToggle + 6, cxDestro - 7, cyToggle - 1);
-  line(cxDestro, cyToggle + 6, cxDestro, cyToggle - 6);
-  line(cxDestro + 7, cyToggle + 6, cxDestro + 7, cyToggle + 2);
+  //scritte
+  textFont("Blinker");
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  textSize(max(13, 15));
+
+  fill(isBiglie ? "#461E4C" : "#FFFCF2"); //cambia colore in base alla selezione
+  text("Jar", xToggle + 3 + wMetà / 2, yToggle + hToggle / 2);
+
+  fill(!isBiglie ? "#461E4C" : "#FFFCF2");
+  text("Bars", xToggle + 3 + wMetà + wMetà / 2, yToggle + hToggle / 2);
 }
 
 //funzione per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente la pagina già col filtro attivo
@@ -434,7 +402,7 @@ function impostaFiltro(nuovoFiltro) {
 function aggiornaPosizioneInfoPaese() {
   let scala = constrain(min(width / 1440, height / 900), 0.5, 1.25);
   if (width < 768) {
-    // su mobile posizioniamo l'info del paese in alto a destra o sopra il ripiano senza uscire
+
     xInfoPaese = max(16, width * 0.52);
     yInfoPaese = 135;
   } else {
@@ -465,10 +433,10 @@ function disegnaBarreContinente() {
   });
 
   let yBase = yRipiano - 10;
-  let xSinistra = filtroX + larghezzaPillola + 80 * scalaUI;
-  let xDestraGrafico = max(xSinistra + 120, width - 60 * scalaUI);
+  let xSinistra = filtroX + larghezzaPillola + 80;
+  let xDestraGrafico = max(xSinistra + 120, width - 60);
   let larghezzaGrafico = max(120, xDestraGrafico - xSinistra);
-  let altezzaMaxBarra = max(140, yBase - 300 * scalaUI);
+  let altezzaMaxBarra = max(140, yBase - 300);
 
   let passo = larghezzaGrafico / max(1, listaBarre.length);
   let larghezzaBarra = max(3, min(18, passo * 0.55));
@@ -624,17 +592,15 @@ function draw() {
   //posizione biglie contenitore
 
   // calcola spazio disponibile per il barattolo evitando sovrapposizioni
-  let margineSinistroBox = isMobileLayout ? (filtroX + larghezzaPillola + 12) : 220 * scalaUI;
-  let margineDestroBox = isMobileLayout ? 16 : 220 * scalaUI;
+  let margineSinistroBox = 220;
+  let margineDestroBox = 220;
   let larghezzaDisponibileBox = max(140, width - margineSinistroBox - margineDestroBox);
 
-  let scalaBox = min(1.17 * scalaUI, larghezzaDisponibileBox / 343);
+  let scalaBox = min(1.17 , larghezzaDisponibileBox / 343);
   let larghezzaBox = 343 * scalaBox;
-  let altezzaBox = 462 * scalaBox * 1.06;
+  let altezzaBox = 440 * scalaBox * 1.06;
 
-  let boxX = isMobileLayout
-    ? margineSinistroBox + (larghezzaDisponibileBox - larghezzaBox) / 2
-    : (width - larghezzaBox) / 2;
+  let boxX = (width - larghezzaBox) / 2;
   let boxY = yRipiano - altezzaBox;
 
   let diametroLocale = constrain(44 * scalaBox, 18, 48);
@@ -736,9 +702,9 @@ function mousePressed() {
   }
 
   // click sul toggle in basso a destra
-  let wToggle = 156;
-  let hToggle = 44;
-  let xToggle = width/2 - wToggle/2;
+  let wToggle = min(156, width * 0.34); //larghezza
+  let hToggle = min(44, altezzaMobile - 16); //altezza
+  let xToggle = width/2 - wToggle/2; //allinea il lato destro del toggle alla stessa distanza dal bordo destro che filtroX ha dal bordo sinistro
   let yToggle = yRipiano + spessoreRipiano + (altezzaMobile - hToggle) / 2;
 
   if (mouseX > xToggle && mouseX < xToggle + wToggle && mouseY > yToggle && mouseY < yToggle + hToggle) {
@@ -756,36 +722,18 @@ function mousePressed() {
   }
 }
 
-//responsive
+//responsive (per tenere tavolo sempre in basso alla pagina e elementi a sinistra)
 function aggiornaLayoutResponsive() {
-  isMobileLayout = width < 768;
-  scalaUI = constrain(min(width / 1440, height / 900), 0.48, 1.25);
-
   yRipiano = height - altezzaMobile - spessoreRipiano;
 
-  let s = constrain(width / 1440, 0.45, 1.15);
-  let yTitolo = max(72, 112 * s);
-  let sizeTitolo = 64 * s;
-  let yDescrizione = yTitolo + sizeTitolo + 12 * s;
-  let sizeDesc = max(13, 18 * s);
-  let fineDescrizione = yDescrizione + sizeDesc * 1.25 * 4;
-
-  if (isMobileLayout) {
-    filtroX = 16;
-    larghezzaPillola = min(105, width * 0.26);
-    altezzaPillola = 22;
-    spazioPillole = 7;
-    filtroYInizio = max(250, fineDescrizione + 28);
-  } else {
-    filtroX = max(32, 55 * scalaUI);
-    larghezzaPillola = 128 * scalaUI;
-    altezzaPillola = 26 * scalaUI;
-    spazioPillole = 10 * scalaUI;
-    filtroYInizio = max(340, fineDescrizione + 36);
-  }
-
+  filtroX = 55;
+  larghezzaPillola = 128;
+  altezzaPillola = 26;
+  spazioPillole = 10;
+  filtroYInizio = 350;
   aggiornaPosizioneInfoPaese();
 }
+
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
