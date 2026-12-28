@@ -14,7 +14,7 @@ let paesiContinente = {
   'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan', 
   'United Republic of Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'],
 
-  America: ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize', 
+  Americas: ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize', 
   'Bolivia (Plurinational State of)', 'Brazil', 'Canada', 'Chile', 'Colombia', 
   'Costa Rica', 'Cuba', 'Dominica', 'Dominican Republic', 'Ecuador', 
   'El Salvador', 'Grenada', 'Guatemala', 'Guyana', 'Haiti', 'Honduras', 
@@ -33,7 +33,7 @@ let paesiContinente = {
   'Thailand', 'Timor-Leste', 'Turkmenistan', 'Türkiye', 'Uzbekistan', 
   'Viet Nam', 'Yemen'],
 
-  Europa: ['Albania', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina', 
+  Europe: ['Albania', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina', 
   'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark', 'Estonia', 
   'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Iceland', 
   'Ireland', 'Italy', 'Kosovo (UNSCR 1244)', 'Latvia', 'Lithuania', 
@@ -120,11 +120,10 @@ async function setup() {
   
 
   let params = getURLParams();
-  if (params.continente) {
-    continente = params.continente;
-  } else {
-    continente = "Africa";
-  }
+  continente = params.continente ? decodeURIComponent(params.continente) : "Africa";
+  if (continente === "America") continente = "Americas"; //rendo i nomi in inglese
+  if (continente === "Europa") continente = "Europe";
+  if (!paesiContinente[continente]) continente = "Africa";
 
   //per far si che se condivido l'url con qualcuno con un filtro attivo (ad esempio biglie 50%+), quella persona apra direttamente la pagina già col filtro attivo:
   if (params.filtro) {
@@ -169,15 +168,18 @@ function verificaDisponibilitaDati() {
       let areaVal = myTable.getString(r, "area");
       if (areaVal !== paese) continue; //così non legge anche gli altri paesi, con continue
 
-      let measureVal = myTable.getString(r, "measure");
-      let disaggregationVal = myTable.getString(r, "disaggregation");
-      let valNumero = parseFloat(myTable.getString(r, "value"));
+      //per la determinata riga r, leggo questa serie di valori, con trim che pulisce dagli spazi cosi che si asempre leggibile e non dia errori
+      let sexVal = myTable.getString(r, "sex").trim(); //sesso 
+      let indicatorVal = myTable.getString(r, "indicator").trim(); //età a cui si sono sposati
+      let measureVal = myTable.getString(r, "measure").trim(); //unità di misura, quindi percento
+      let disaggregationVal = myTable.getString(r, "disaggregation").trim(); //quale livello di dettaglio tiene conto (che sia total, urban o rural)
+      let valNumero = parseFloat(myTable.getString(r, "value")); //converte il value in numeron decimale da testo
 
-      if (measureVal ==="Percent"&&Number.isFinite(valNumero)){
-        if(disaggregationVal==="Total") haDati = true;
-        if (disaggregationVal==="Before age 15") pct15 =valNumero;
-        if(disaggregationVal==="Boys") pctMaschi =valNumero;
-      } //controllo che la riga sia una percentuale, che i valori corrispondano con il totale, con le ragazze sopra i 15 e i maschi, e che il numero sia valido
+      if (measureVal === "Percent" && disaggregationVal === "Total" && Number.isFinite(valNumero)) {
+        if (sexVal === "Women" && indicatorVal === "Married by 18") haDati = true;
+        if (sexVal === "Women" && indicatorVal === "Married by 15") pct15 = valNumero;
+        if (sexVal === "Men" && indicatorVal === "Married by 18") pctMaschi = valNumero;
+      }
     }
       
     paesiConDati[paese] = haDati; //salva il risultato true o false dentro alla variabile
@@ -298,29 +300,46 @@ function disegnaSinistra(){
 //disegna a destra il nome del paese quando passi sopra una biglia con dati
 function disegnaPannelloDestra(xPos, yPos) {
 
-  if (!hoveredCountry) return;
+  if (!hoveredCountry) return; //se il mouse non è su nessuna biglia la funzione si ferma con return e non esegue ciò che sta sotto
 
-  let scala = constrain(min(width / 1440, height / 900), 0.5, 1.25);
 
   fill("#FFFCF2");
   noStroke();
   textFont("Blinker");
   textStyle(BOLD);
-  textSize((width < 768 ? 22 : 42) * scala);
+  textSize(36);
   textAlign(LEFT, TOP);
   text(hoveredCountry, xPos, yPos);
 
-  let d = datiBiglie[hoveredCountry];
-  let offsetSotto = (width < 768 ? 28 : 50) * scala;
+  let d = datiBiglie[hoveredCountry]; //d sono i dati della biglia presi dall'oggetto datibigle
+  if (!d) { //se d è vuoto, quindi il paese è senza dati 
+    textStyle(NORMAL);
+    textSize(15);
+    text("There is no data on child marriage for this country", xPos, yPos + 50); //allora scrive no data
+    return; //ferma la funzione, quindi esce e non esegue quelle che ce sotto 
+  } //se non ci fosse return, andrebbe avanti a eseguire quello che c'è dopo, ma non essendoci dati verrebbe errore
+
+  //scritte
+  let statistiche = [
+    {colore: coloreRagazze18, testo: "Child Marriage for girls under 18: " + round(d.pct18) + "%"}, //colore pallino, percentuale arrotondata dei dati associati a percentuale 18
+    {colore: coloreRagazze15, testo: "Child Marriage for girls under 15: " + (d.pct15 !== null ? round(d.pct15) + "%" : "No data")}, //in questo caso serve controllare se i dati ci sono, quindi se controllo ed è null, allora scrive no data
+    {colore: coloreRagazzi, testo: "Child Marriage for boys under 18: " + (d.pctMaschi !== null ? round(d.pctMaschi) + "%" : "No data")}
+  ];
 
   textStyle(NORMAL);
-  textSize((width < 768 ? 12 : 15) * scala);
-  fill("#FFFCF2");
-  if (!d) {
-    text("No data", xPos, yPos + offsetSotto);
-    return;
+  textSize(14);
+  for (let i = 0; i < statistiche.length; i++) { //il ciclo gira per ogni voce
+    let yRiga = yPos + 55 + i * 24; //parte lasciando spazio dalla scritta del paese e ogni giro scende un tot (24)
+
+    if (i === 0) fill(coloreRagazze18); //se la statistica è la prima, aallora colora in un certo modo, e così via
+    if (i === 1) fill(coloreRagazze15);
+    if (i === 2) fill(coloreRagazzi);
+
+    circle(xPos + 6, yRiga + 8, 12); //disegnoil pallino
+
+    fill("#FFFCF2");
+    text(statistiche[i].testo, xPos + 20, yRiga);
   }
-  text("Click on the marble to see more", xPos, yPos + offsetSotto);
 }
 
 //disegno ripiano

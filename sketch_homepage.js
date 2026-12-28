@@ -59,7 +59,7 @@ let paesiContinente = {
   'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan',
   'United Republic of Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'],
 
-  America: ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize',
+  Americas: ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize',
   'Bolivia (Plurinational State of)', 'Brazil', 'Canada', 'Chile', 'Colombia',
   'Costa Rica', 'Cuba', 'Dominica', 'Dominican Republic', 'Ecuador',
   'El Salvador', 'Grenada', 'Guatemala', 'Guyana', 'Haiti', 'Honduras',
@@ -78,7 +78,7 @@ let paesiContinente = {
   'Thailand', 'Timor-Leste', 'Turkmenistan', 'Türkiye', 'Uzbekistan',
   'Viet Nam', 'Yemen'],
 
-  Europa: ['Albania', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina',
+  Europe: ['Albania', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina',
   'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark', 'Estonia',
   'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Iceland',
   'Ireland', 'Italy', 'Kosovo (UNSCR 1244)', 'Latvia', 'Lithuania',
@@ -501,7 +501,7 @@ function draw() {
   image(imgBarattolo, xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo America
-  disegnaBiglieNelBarattolo("America", xAmerica, yBarattoli);
+  disegnaBiglieNelBarattolo("Americas", xAmerica, yBarattoli);
   image(imgBarattolo, xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo Asia
@@ -509,7 +509,7 @@ function draw() {
   image(imgBarattolo, xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo Europa
-  disegnaBiglieNelBarattolo("Europa", xEuropa, yBarattoli);
+  disegnaBiglieNelBarattolo("Europe", xEuropa, yBarattoli);
   image(imgBarattolo, xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
 
   //barattolo Oceania
@@ -522,9 +522,9 @@ function draw() {
   if (barattoloHover !== "") {
     tint(0, 0, 0, 150);
     if (barattoloHover !== "Africa") image(imgBarattolo, xAfrica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
-    if (barattoloHover !== "America") image(imgBarattolo, xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
+    if (barattoloHover !== "Americas") image(imgBarattolo, xAmerica, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
     if (barattoloHover !== "Asia") image(imgBarattolo, xAsia, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
-    if (barattoloHover !== "Europa") image(imgBarattolo, xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
+    if (barattoloHover !== "Europe") image(imgBarattolo, xEuropa, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
     if (barattoloHover !== "Oceania") image(imgBarattolo, xOceania, yBarattoli, larghezzaBarattolo, altezzaBarattolo);
   noTint();
   }
@@ -560,13 +560,13 @@ function mousePressed() {
     window.location.href = "continente.html?continente=Africa";
   }
   if (mouseX > xAmerica && mouseX < xAmerica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "continente.html?continente=America";
+    window.location.href = "continente.html?continente=Americas";
   }
   if (mouseX > xAsia && mouseX < xAsia + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
     window.location.href = "continente.html?continente=Asia";
   }
   if (mouseX > xEuropa && mouseX < xEuropa + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
-    window.location.href = "continente.html?continente=Europa";
+    window.location.href = "continente.html?continente=Europe";
   }
   if (mouseX > xOceania && mouseX < xOceania + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) {
     window.location.href = "continente.html?continente=Oceania";
