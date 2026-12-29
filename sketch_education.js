@@ -40,6 +40,53 @@ let coloreBordoPiano = "#C9B79C"; //linea ta piano fronte
 let spessoreRipiano = 24; //spessore piano appoggio
 let altezzaMobile = 160; //altezza frontale sotto ripiano
 
+//paesi per barra di ricerca
+let paesiContinente = {
+
+  Africa: ['Algeria', 'Angola', 'Benin', 'Burkina Faso', 'Burundi', 'Cabo Verde', 
+  'Cameroon', 'Central African Republic', 'Chad', 'Comoros', 'Congo', 
+  "Côte d'Ivoire", 'Democratic Republic of the Congo', 'Djibouti', 'Egypt', 
+  'Equatorial Guinea', 'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia', 
+  'Ghana', 'Guinea', 'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya', 
+  'Madagascar', 'Malawi', 'Mali', 'Mauritania', 'Morocco', 'Mozambique', 
+  'Namibia', 'Niger', 'Nigeria', 'Rwanda', 'Sao Tome and Principe', 'Senegal', 
+  'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan', 
+  'United Republic of Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'],
+
+  Americas: ['Antigua and Barbuda', 'Argentina', 'Bahamas', 'Barbados', 'Belize', 
+  'Bolivia (Plurinational State of)', 'Brazil', 'Canada', 'Chile', 'Colombia', 
+  'Costa Rica', 'Cuba', 'Dominica', 'Dominican Republic', 'Ecuador', 
+  'El Salvador', 'Grenada', 'Guatemala', 'Guyana', 'Haiti', 'Honduras', 
+  'Jamaica', 'Mexico', 'Nicaragua', 'Panama', 'Paraguay', 'Peru', 
+  'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 
+  'Suriname', 'Trinidad and Tobago', 'Turks and Caicos Islands', 
+  'United States', 'Uruguay', 'Venezuela (Bolivarian Republic of)'],
+
+  Asia: ['Afghanistan', 'Armenia', 'Azerbaijan', 'Bangladesh', 'Bhutan', 'Cambodia', 
+  'China', "Democratic People's Republic of Korea", 'Georgia', 'India', 
+  'Indonesia', 'Iran (Islamic Republic of)', 'Iraq', 'Israel', 'Jordan', 
+  'Kazakhstan', 'Kyrgyzstan', "Lao People's Democratic Republic", 'Lebanon', 
+  'Malaysia', 'Maldives', 'Mongolia', 'Myanmar', 'Nepal', 'Oman', 
+  'Pakistan', 'Philippines', 'Qatar', 'Saudi Arabia', 'Singapore', 
+  'Sri Lanka', 'State of Palestine', 'Syrian Arab Republic', 'Tajikistan', 
+  'Thailand', 'Timor-Leste', 'Turkmenistan', 'Türkiye', 'Uzbekistan', 
+  'Viet Nam', 'Yemen'],
+
+  Europe: ['Albania', 'Austria', 'Belarus', 'Belgium', 'Bosnia and Herzegovina', 
+  'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark', 'Estonia', 
+  'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Iceland', 
+  'Ireland', 'Italy', 'Kosovo (UNSCR 1244)', 'Latvia', 'Lithuania', 
+  'Luxembourg', 'Malta', 'Montenegro', 'Netherlands', 'North Macedonia', 
+  'Norway', 'Poland', 'Portugal', 'Republic of Moldova', 'Romania', 
+  'Russian Federation', 'Serbia', 'Slovakia', 'Slovenia', 'Spain', 
+  'Sweden', 'Switzerland', 'Ukraine', 'United Kingdom'],
+
+  Oceania: ['Australia', 'Fiji', 'Kiribati', 'Marshall Islands', 'Micronesia (Federated States of)', 
+  'Nauru', 'New Zealand', 'Palau', 'Papua New Guinea', 'Samoa', 
+  'Solomon Islands', 'Tonga', 'Tuvalu', 'Vanuatu']
+
+};
+
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   textFont("Blinker");
@@ -68,6 +115,12 @@ async function setup() {
   creaBottone(margine, margine, iconaFreccia, 'paese.html?country=' + encodeURIComponent(selectedCountry) + '&continente=' + encodeURIComponent(continente), "Go back");
   creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Our team");
+
+  //barra di ricerca
+  let xRicerca = margine * 2 + diametroBottone;
+  let larghezzaRicerca = width - xRicerca - (diametroBottone * 2 + margine * 3/2) - margine;
+  ricercaPaesi(xRicerca, margine, larghezzaRicerca, paesiContinente);ss
+
 }
 
 function percentualiIstruzione(){
@@ -435,6 +488,9 @@ function disegnaRipiano() {
 }
 
 function mousePressed(){
+
+  if (mouseSuRicerca) return;
+
   let scala = min(width/1920, height/1080);
 
   //bottoni education, residence e wealth
