@@ -47,6 +47,12 @@ let coloreBordoPiano = "#C9B79C"; //linea chiara tra piano e frontale
 let spessoreRipiano = 16; //spessore del piano d'appoggio
 let altezzaMobile = 80; //altezza del frontale sotto il ripiano
 
+//variabili per il counter di 3 secondi
+let inizioSessioneMs = 0; //servirà a contenere il timestamp in millisecondi di quando l'utente ha aperto l'homepage per la prima volta nella scheda
+let valoreBaseCounter = 0;  //numero di partenza
+let intervalloCounterMs = 3000; // 1 numero ogni 3 sec = 3000 millisecondi
+
+
 let myTable;
 let paesiContinente = {
   Africa: ['Algeria', 'Angola', 'Benin', 'Burkina Faso', 'Burundi', 'Cabo Verde',
@@ -139,6 +145,14 @@ async function setup() {
 
   myTable = await loadTable("assets/child_marriage.csv", ",", "header");
 
+  //counter --> bisogna calcolare l'orario di inzio della sessione
+  let salvato = sessionStorage.getItem("inizioCounter"); //legge dalla memoria temporanea della scheda del browser se esiste già una chiave chiamata inizioCounter 
+  if (salvato) { //se c'è lo converte in numero e lo assegna a inizioSessione così da partire da quello
+  inizioSessioneMs = Number(salvato);
+  } else { //se non c'è (=è la prima volta che apri la pagina) prende i millisecondi trascorsi dal 1° gennaio 1970 fino ad adesso, e li salva -> la data del 1970 è una convenzione informatica storica da cui inziiare i conti per il tempo
+  inizioSessioneMs = Date.now(); //date.now serve per avere l'ora attuale --> è il numero di millisecondi che sono passati dal 1° gennaio 1970 fino a questo esatto istante
+  sessionStorage.setItem("inizioCounter", String(inizioSessioneMs));
+  }
 
   //icone menu
   iconaInfo = ("assets/icone/info.svg");
@@ -199,6 +213,51 @@ function preparaDatiContinenti() {
     }
   }
 }
+
+
+//funzione che disegna il counter
+function disegnaCounter() {
+  let trascorsiMs = Date.now() - inizioSessioneMs; //calcola quanti millisecondi sono passati da quando si apre la pagina !!incluso il tempo passato su altre pagine
+  let valoreCounter = valoreBaseCounter + floor(trascorsiMs / intervalloCounterMs); //aggiunge al valore base (0 o numero a cui era arrivato) la parte intera (floor) della divisione dei millisecondi trascorsi per 3000 (così fa uno scatto ogni 3 secondi)
+
+  let scalaHome = constrain(windowWidth / 1440, 0.4, 1.15); //per scalare il counter
+  let bordoDestro = xOceania + larghezzaBarattolo; //allinea il blocco a dx con il bordo dell'ultimo barattolo
+  let wBox = 230 * scalaHome;
+  let hBox = 152 * scalaHome;
+  let xBox = max(margine, bordoDestro - wBox);
+  let yBox = 115 * scalaHome;
+
+  //quadrato dietro
+  let sfondoBox = color(255, 252, 242, 22);
+  let bordoBox = color(255, 252, 242, 65);
+  fill(sfondoBox);
+  stroke(bordoBox);
+  strokeWeight(1.2);
+  rect(xBox, yBox, wBox, hBox, 24 * scalaHome);
+
+  //disegno del testo
+  push();
+  noStroke();
+  fill(coloreTesto);
+  textFont("Blinker");
+  textAlign(RIGHT, TOP);
+
+  let sizeNumero = 72 * scalaHome;
+  textStyle(BOLD);
+  textSize(sizeNumero);
+  text(valoreCounter, xBox + wBox - 24 * scalaHome, yBox + 18 * scalaHome);
+
+  textStyle(NORMAL);
+  textSize(16 * scalaHome);
+  textLeading(22 * scalaHome); //interlinea
+  text(
+    "Children have been married\nsince you opened this page",
+    xBox + wBox - 24 * scalaHome,
+    yBox + 18 * scalaHome + sizeNumero + 4 * scalaHome
+  );
+  pop();
+}
+
 
 //funzione che riceve il nome di un paese
 function bigliaCorrispondeAlFiltro(paese) {
@@ -483,15 +542,18 @@ function draw() {
   //legenda a destra
   disegnaLegenda();
 
+  //counter
+  disegnaCounter();
+
   //ripiano
   disegnaRipiano();
 
   //capire su quale barattolo è il mouse per scurire gli altri quando si fa hover con il mouse
   let barattoloHover = ""; //per ora nessuno
   if (mouseX > xAfrica && mouseX < xAfrica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Africa";
-  if (mouseX > xAmerica && mouseX < xAmerica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "America";
+  if (mouseX > xAmerica && mouseX < xAmerica + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Americas";
   if (mouseX > xAsia && mouseX < xAsia + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Asia";
-  if (mouseX > xEuropa && mouseX < xEuropa + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Europa";
+  if (mouseX > xEuropa && mouseX < xEuropa + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Europe";
   if (mouseX > xOceania && mouseX < xOceania + larghezzaBarattolo && mouseY > yBarattoli && mouseY < yBarattoli + altezzaBarattolo) barattoloHover = "Oceania";
   
   tint(255, 210) //per rendere i barattoli trasparenti più fedeli possibile al mockup
