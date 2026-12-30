@@ -157,9 +157,9 @@ async function setup() {
   creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Our team");
 
-  //barra di ricerca
-  let xRicerca = margine + (diametroBottone * 2 + margine / 2) + margine //parte dopo lo spazio di due bottoni per simmetria
-  let larghezzaRicerca = width - xRicerca * 2;
+  //barra di ricerca coerente con tutte le pagine
+  let xRicerca = margine * 2 + diametroBottone;
+  let larghezzaRicerca = width - xRicerca - (diametroBottone * 2 + margine * 3/2) - margine;
 
   ricercaPaesi(xRicerca, margine, larghezzaRicerca, paesiContinente);
 

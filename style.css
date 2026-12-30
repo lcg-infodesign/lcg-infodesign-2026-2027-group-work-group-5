@@ -13,6 +13,7 @@ canvas {
 #ricerca {
   position: absolute;
   z-index: 1000;
+  display: none; /*nascosta finchè non viene caricata la pagina */
 }
 
 #lente {
@@ -39,9 +40,9 @@ canvas {
 }
 
 /* testo "Look up a Country" quando la casella è vuota */
-#casella::lookUp {
+#casella::placeholder {
   color: #FFFCF2;
-  opacity: 0.8;
+  opacity: 0.5;
 }
 
 #suggerimenti {

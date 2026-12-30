@@ -40,8 +40,8 @@ async function setup() {
   //bottoni menu:  freccia about e team
   // x a destra da bordo finestra, ogni botton si sposta di un lato + mezzo margine
   creaBottone(margine, margine, iconaFreccia, 'homepage.html', "Go back");
-  creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
   creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, iconaTeam, 'team.html', "Our team");
+   creaBottone(width - diametroBottone - margine, margine, "assets/icone/info_attivo.svg", 'about.html', "The project and our purpose");
 }
 
 function draw() {

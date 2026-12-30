@@ -11,13 +11,19 @@ function creaBottone(x, y, img, url, etichetta) {
 
     let btn = createButton('');
     btn.position(x, y);
+    //adatto menu alle dimensioni dello schermo e i bottoni a destra rimangono agganciati al bordo
+    if (x > width / 2) {
+      btn.style('left', 'auto');
+      btn.style('right', width - x - diametroBottone + 'px')  
+    }
+
     btn.attribute('title', etichetta); //compare la scritta con l'hover
 
     btn.style('width', diametroBottone + 'px');
     btn.style('height', diametroBottone + 'px');
     btn.style('border-radius', '50%'); //rendo la parte cliccabile tonda come l'icona
     btn.style('padding', '0');
-    btn.style('background-color', 'transparent');
+    btn.style('background-color', '#461E4C');
     btn.style('border', 'none'); //tolgo sfondo e stroke che sono già nell'immagine dell'icona
     btn.style('display', 'flex');
     btn.style('align-items', 'center');
@@ -30,6 +36,15 @@ function creaBottone(x, y, img, url, etichetta) {
 
     }
 
+    //icona che cambia in base all'hover > es. team diventa team_attivo
+    let imgHover = "assets/icone/freccia_attivo.svg";
+    if (url === 'team.html') {
+      imgHover = "assets/icone/team_attivo.svg";
+    }
+    if (url === 'about.html') {
+      imgHover = "assets/icone/info_attivo.svg";
+    }
+
     btn.mousePressed (() => {
       if (url === 'indietro') {
         history.back(); //torna alla pagina indietro
@@ -38,14 +53,16 @@ function creaBottone(x, y, img, url, etichetta) {
       }
     });
 
-    //effetti hover del mouse, si ingrandisce leggermente l'icona
+    //effetti hover del mouse, si ingrandisce leggermente l'icona e cambia colore di sfondo
     btn.mouseOver(() => {
         btn.style('transform', 'scale(1.1)');
         btn.style('transition', 'all 0.2s');
+        select('img', btn).attribute('src', imgHover); //immagine con sfondo chiaro
     });
 
     btn.mouseOut(() => {
     btn.style('transform', 'scale(1.0)');
+    select('img', btn).attribute('src', img); //torna quella normale
   });
 
   return btn;
@@ -61,7 +78,8 @@ function ricercaPaesi(x, y, larghezza, elencoPaesi) {
     let suggerimenti = select('#suggerimenti');
 
     contenitore.position(x, y);
-    contenitore.style('width', larghezza + 'px');
+    contenitore.style('display', 'block'); //appena viene caricata la pagina viene mostrata
+    contenitore.style('right', width - x- larghezza + 'px'); //la barra di ricerca si allunga e accorcia per essere responsive
 
     casella.input(() => {
     let testo = casella.value().toLowerCase().trim(); //trasforma tutto in minuscolo e senza spazi ai lati

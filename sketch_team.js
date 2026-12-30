@@ -1,4 +1,5 @@
 let iconaInfo = "assets/icone/info.svg"; //icona menu
+let iconaTeam = "assets/icone/team.svg"; //icona menu
 
 let diametroBiglia = 180; //dimensione delle biglie 
 let distanzaBiglie = 270; //distanza orizzontale tra il centro biglia e la successiva
@@ -45,6 +46,7 @@ async function setup() {
   //bottoni menù
   creaBottone(margine, margine, iconaFreccia, 'indietro', "Go back");
   creaBottone(width - diametroBottone - margine, margine, iconaInfo, 'about.html', "The project and our purpose");
+  creaBottone(width - (diametroBottone * 2) - margine*3/2, margine, "assets/icone/team_attivo.svg", 'team.html', "Our team");
 
 }
 
